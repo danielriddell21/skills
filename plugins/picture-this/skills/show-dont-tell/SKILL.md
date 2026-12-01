@@ -28,55 +28,44 @@ Pick from three **modes**, for **one idea** or **several options**:
 
 | Mode | One idea | Several options |
 |---|---|---|
-| **Static**: the shape | `graph` (+ `hot`, `heat`), `sequence`, `flow`, `swimlane`, `tree`, `treemap`, `matrix`, `sankey` | `radar`, `scatter` with `quadrant`, a markdown table |
-| **Before / after**: what changes | `compare` with Today and After; a `graph` with `change` marks (a diff, a PR's blast radius) | `compare` with Today, Option A, Option B |
-| **Guided**: step by step | `tour` (Back / Next), `storyboard` (every step at once), `sequence` with `animate`, `graph` with `inside` (zoom in), `timeline` | a `tour` that walks each option and ends on the comparison |
+| **Static**: the shape | graph (hot parts, heat), sequence, flow, swimlane, tree, treemap, matrix, sankey | radar, scatter with quadrants, a markdown table |
+| **Before / after**: what changes | Today and After side by side on one layout; a graph with diff marks (a PR's blast radius) | Today, Option A, Option B |
+| **Guided**: step by step | a tour (Back / Next), a storyboard (every step at once), a replayed sequence, a graph you zoom into, a timeline | a tour that walks each option and ends on the comparison |
 
 | The complexity is in… | Offer |
 |---|---|
-| how parts connect, where the coupling is | `graph` (hubs and cycles `hot`), `matrix` (who imports whom) |
-| where the risk or load lives | `graph` with `heat` (churn, bugs, load), `treemap` (size, with changed files `hot`) |
-| what a change does | `compare` (Today / After), or a `graph` with `change` marks |
-| which option | `compare` (each option against Today), `radar` (4–6 criteria), `scatter` with `quadrant` (two axes) |
-| a system or idea too big to take in at once | `tour`, `storyboard`, or a `graph` with `inside` parts to zoom into |
-| who calls whom, in order | `sequence` (`animate` to replay it) |
-| who owns which step | `swimlane` |
-| what happened when | `timeline` (spans and moments; `hot` the one that matters) |
-| how much goes where | `sankey` |
-| steps, a pipeline | `flow` · a hierarchy: `tree` · a ranking: `bars` |
+| how parts connect, where the coupling is | graph (hubs and cycles marked), matrix (who imports whom) |
+| where the risk or load lives | graph shaded by a measure (churn, bugs, load), treemap (size, changed files marked) |
+| what a change does | before/after panels, or a graph with diff marks |
+| which option | panels against Today, radar (4–6 criteria), scatter with quadrants (two axes) |
+| a system or idea too big to take in at once | tour, storyboard, or a graph with parts to zoom into |
+| who calls whom, in order | sequence (replayable) |
+| who owns which step | swimlane |
+| what happened when | timeline (mark the moment that matters) |
+| how much goes where | sankey |
+| steps, a pipeline | flow · a hierarchy: tree · a ranking: bars |
 
 ## 3. Draw the one picked
 Use the first route that works:
 
-1. **In the thread** (the `picture-this` mod is loaded, and the picture fits: ≤24 nodes, ≤30 messages). A fenced `ui` block, one JSON component per line, inside a prose answer:
-   ````
-   ```ui
-   {"type":"graph","title":"Checkout services","nodes":[{"id":"gw","label":"API gateway","hot":true,"note":"every call passes here"},{"id":"cart","label":"Cart"},{"id":"q","label":"Event queue"}],"edges":[["gw","cart"],["cart","q","paid"],["q","cart","retry"]]}
-   ```
-   ````
-   One JSON per line; every component takes `title`. Graph-shaped ones share `nodes` (`"id"` or `{id, label, hot?, note?, heat?: 0-1, change?: "added"|"removed"|"changed", inside?: {nodes, edges}}`) and `edges` (`[from, to, label?]` or `{from, to, label?, change?}`):
-   - `graph` {nodes, edges, heatLabel?}: with `inside`, the user zooms in (⊕) and back, locally.
-   - `compare` {panels: [{label, nodes, edges}, …]}: 2–3 panels; the first is the baseline; the same ids across panels; added parts green, removed ones red and dashed, all on one layout so only the changes move.
-   - `tour` {nodes, edges, steps: [{focus: [ids], text}]}: Back / Next light each step's parts and dim the rest. Order the steps the way you would at a whiteboard: the entry point, the main path, the hard part (the cycle, the hub), what it means. 2–12 steps, a sentence each.
-   - `storyboard`: a tour's fields, every step drawn at once as small frames (it suits screenshots and PRs).
-   - `sequence` {steps: [[from, to, label]], animate?}: `animate` replays the messages in order, with a ↻ control (desktop and mobile).
-   - `swimlane` {steps: [[lane, label]]} · `timeline` {items: [{label, start, end?, hot?}]} (start/end as numbers, `"HH:MM"` or dates; one kind per timeline) · `flow` {lanes: [[a, b, c]]}
-   - `tree` {nodes: [{label, children}]} · `treemap` {values: {"src/a.ts": 120}, hot?: [paths], unit?} · `matrix` {rows, cols, values: [[n]]} · `sankey` {links: [[from, to, value]], unit?}
-   - `bars` {values} · `scatter` {x, y, points: [{label, x, y}], quadrant?} · `radar` {axes: [3–8], series: {name: [n…]}, max?}
-
-   The `mcp__picture-this__show` tool takes the same components as `{title, components}` when the picture is the whole answer, and always while the `skins` mod draws replies (its rule says so): skins could draw a ```ui block as a code card. If the JSON shows as a code block, the mod is not loaded: say so once and use route 2 or 3.
-2. **Side panel** (`SendUserFile` exists: cloud and desktop apps), for pictures too big for the thread or when the mod is missing. Write a Mermaid file (`.mmd`: `flowchart LR`, `sequenceDiagram`, `stateDiagram-v2`, `classDiagram`, `erDiagram`) to your scratchpad and send it with `display: "render"` and a one-line caption; the app draws Mermaid itself, with pan and zoom. Use `.html` only for something Mermaid cannot do: a guided demo of a big idea that needs more than a lit graph (stages that add parts, animation, a toy you can poke), as one self-contained page with Back / Next and a step caption, light and dark safe. Load `dataviz` first for data charts.
-3. **Text**: a markdown table, or a text diagram (`A ──▶ B`, `├─ x`, `1. A → B: msg`).
+1. **In the thread, with the Visualizer** (Claude Code's built-in `visualize` tools: `mcp__visualize__read_me` and `mcp__visualize__show_widget`; load them with ToolSearch if they are deferred). Call `read_me` once per conversation for its design rules, then `show_widget` with one self-contained widget. Write the text answer first; the widget sits under it.
+   - **Static**: one SVG or HTML drawing. Mark the 1–3 hot parts with the accent, everything else neutral.
+   - **Before / after**: panels side by side on one shared layout (same positions for the same parts), so only the changes move; added parts marked as added, removed ones dashed.
+   - **Guided**: Back / Next (or ⊕ zoom, ↻ replay) handled inside the widget, with a one-sentence caption per step. Order steps as at a whiteboard: entry point, main path, the hard part, what it means. 2–12 steps.
+   - Hover notes (`<title>`) for why a part is hot. Follow `read_me`'s theme and colour rules; never hard-code light or dark.
+   - Load `dataviz` first for data charts (bars, scatter, radar, treemap, sankey).
+2. **Side panel** (no Visualizer, `SendUserFile` exists: desktop, web and mobile apps). Write a Mermaid file (`.mmd`: `flowchart LR`, `sequenceDiagram`, `stateDiagram-v2`, `classDiagram`, `erDiagram`, `timeline`, `sankey-beta`, `quadrantChart`) to your scratchpad and send it with `display: "render"` and a one-line caption; the app draws it with pan and zoom. Use `.html` only for a guided demo Mermaid cannot do: one self-contained page with Back / Next and a step caption, light and dark safe.
+3. **Text** (terminal, VS Code, or neither tool): a markdown table, or a text diagram (`A ──▶ B`, `├─ x`, `1. A → B: msg`).
 
 Matrices are always a plain markdown table: every surface draws it natively, and it copies cleanly.
 
 ## 4. Rules
 - The text answer must stand without the picture; the picture shows the shape, the text says what it means.
 - Same names in the picture as in the text; short labels; one idea per picture.
-- `hot` only the 1–3 places the complexity lives, and say why in `note`. `heat` only from a real measure (git log, coverage, metrics), named in `heatLabel`.
-- In `compare`, keep ids stable across panels; that is what makes the diff.
-- Put the title in `title`, never as a text node: the host draws it, in the reply's own type. Colours come from the user's Claude theme; never name colours in labels ("the orange box"), name the part.
+- Mark only the 1–3 places the complexity lives, and say why in a hover note. Shade by a measure only from real data (git log, coverage, metrics), and name the measure in a legend.
+- In before/after panels, keep each part in the same place across panels; that is what makes the diff.
+- Never name colours in the text ("the orange box"): the theme decides them. Name the part.
 - Say when it is your reading or an estimate ("my reading of the code", "scores are my estimates"); never invent data.
 - Built from code you read: name what you left out ("tests and config not shown").
 
-Pairs with: `your-call` (a decision with pros, cons or ranking), `too-long-didnt-read` (its summary charts are drawn by picture-this).
+Pairs with: `your-call` (a decision with pros, cons or ranking), `ask-the-audience` (its vote tally), `too-long-didnt-read` (its TL;DR picture after big answers: drawn small, no offer).

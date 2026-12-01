@@ -58,17 +58,16 @@
     {
       "name": "picture-this",
       "source": "./plugins/picture-this",
-      "description": "Mod: visualise complexity. Judges whether something is complex enough for a picture, offers options, draws the one you pick natively, static, before/after or guided: graphs, compare panels, tours, storyboards, sequences, swimlanes, timelines, matrices, sankeys, treemaps, radar; big ones go to the side panel as Mermaid. Skill show-dont-tell",
+      "description": "Skill show-dont-tell: visualise complexity. Judges whether something is complex enough for a picture, offers options, and draws the one you pick with Claude Code's built-in Visualizer in the thread; side panel (Mermaid) or text where it isn't available",
       "tags": [
-        "ui",
         "diagrams",
-        "mod"
+        "skills"
       ]
     },
     {
       "name": "too-long-didnt-read",
       "source": "./plugins/too-long-didnt-read",
-      "description": "Mod: /tldr summarizes the last answer; big answers get a small chart (bars, flow or tree) drawn under the answer by picture-this, which it depends on",
+      "description": "Mod: /tldr summarizes the last answer; after big answers Claude ends with a TL;DR picture it picks, drawn by picture-this's show-dont-tell with the built-in Visualizer",
       "tags": [
         "summary",
         "mod"

@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Picture This Mockups</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one column of scenarios; each shows the same moment on the desktop app or in the terminal, switched page-wide. */
+:root {
+  --bg: #f4f4f2; --panel: #ffffff; --fg: #1e1d1b; --muted: #6a6864; --line: #dddbd6; --chip: #ecebe7;
+  --accent: #c2603e; --accent-soft: #f6e3da; --ok: #2c8a57; --ok-soft: #dcf0e4; --err: #b8433a; --err-soft: #f7e0dd;
+  --s1: #c2603e; --s2: #3b6fb5; --s3: #2c8a57;
+  --term-bg: #1c1b1a; --term-fg: #e6e4df; --term-dim: #8c8984; --term-acc: #e58a63; --term-ok: #6cc28f; --term-err: #ec7d72;
+  --display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #171716; --panel: #222220; --fg: #ebe9e4; --muted: #a29f99; --line: #383734; --chip: #2d2c2a;
+  --accent: #e2805c; --accent-soft: #43291f; --ok: #5cbc85; --ok-soft: #1d3527; --err: #e8786c; --err-soft: #432521;
+  --s1: #e2805c; --s2: #6f9be0; --s3: #5cbc85;
+  --term-bg: #0e0e0d; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #171716; --panel: #222220; --fg: #ebe9e4; --muted: #a29f99; --line: #383734; --chip: #2d2c2a;
+  --accent: #e2805c; --accent-soft: #43291f; --ok: #5cbc85; --ok-soft: #1d3527; --err: #e8786c; --err-soft: #432521;
+  --s1: #e2805c; --s2: #6f9be0; --s3: #5cbc85;
+  --term-bg: #0e0e0d; color-scheme: dark }
+
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.55; }
+.wrap { max-width: 860px; margin: 0 auto; padding-block: 40px 72px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 28px; }
+header { display: grid; gap: 10px; }
+h1 { font-family: var(--display); font-size: 2rem; line-height: 1.15; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--display); font-size: 1.2rem; margin: 0; text-wrap: balance; }
+p { margin: 0; max-width: 65ch; }
+.muted { color: var(--muted); }
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding-block: 10px;
+  display: flex; flex-wrap: wrap; gap: 12px; align-items: center; border-bottom: 1px solid var(--line); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.seg { display: inline-flex; background: var(--chip); border-radius: 8px; padding: 3px; gap: 2px; }
+.seg button { font: 500 13px var(--body); color: var(--muted); background: none; border: 0; padding: 6px 12px; border-radius: 6px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--panel); color: var(--fg); box-shadow: 0 1px 2px rgb(0 0 0 / .12); }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.legend { font-size: 13px; color: var(--muted); }
+
+section.sc { display: grid; gap: 12px; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
+.tag { font: 500 11px var(--body); letter-spacing: .04em; text-transform: uppercase; color: var(--muted);
+  background: var(--chip); padding: 2px 8px; border-radius: 99px; }
+.tag.route { color: var(--accent); background: var(--accent-soft); }
+
+/* Desktop mock */
+.app { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px; display: grid; gap: 14px; position: relative; min-width: 0; }
+.user { justify-self: end; max-width: 80%; background: var(--chip); padding: 8px 14px; border-radius: 14px 14px 4px 14px; }
+.claude { display: grid; gap: 10px; min-width: 0; }
+.claude p { max-width: 62ch; }
+.widget { border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: grid; gap: 8px; min-width: 0; overflow-x: auto; }
+.widget .wt { font-weight: 600; font-size: 14px; }
+.widget .note { font-size: 12.5px; color: var(--muted); }
+.widget svg { display: block; width: 100%; height: auto; min-width: 420px; }
+.widget svg.small { min-width: 300px; max-width: 560px; }
+.toolrow { font: 12.5px var(--mono); color: var(--muted); }
+.controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.controls button { font: 500 13px var(--body); background: var(--chip); color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: 4px 12px; cursor: pointer; }
+.controls button:disabled { opacity: .45; cursor: default; }
+.caption { font-size: 14px; }
+.ask { border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: grid; gap: 8px; }
+.ask .q { font-weight: 600; font-size: 14px; }
+.opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+.opt { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; display: grid; gap: 4px; min-width: 0; }
+.opt.sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.opt b { font-size: 13.5px; font-weight: 600; }
+.opt pre { margin: 0; font: 11.5px/1.45 var(--mono); color: var(--muted); white-space: pre-wrap; }
+table.md { border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+table.md th, table.md td { border: 1px solid var(--line); padding: 5px 10px; text-align: left; }
+table.md th { background: var(--chip); font-weight: 600; }
+.toast { position: absolute; right: 14px; bottom: 14px; background: var(--fg); color: var(--panel); font-size: 13px;
+  border-radius: 8px; padding: 8px 12px; max-width: 260px; box-shadow: 0 4px 14px rgb(0 0 0 / .18); white-space: pre-line; }
+.sub { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* Terminal mock */
+.term { background: var(--term-bg); color: var(--term-fg); border-radius: 10px; padding: 16px 18px; font: 13px/1.5 var(--mono);
+  overflow-x: auto; min-width: 0; }
+.term pre { margin: 0; font: inherit; white-space: pre; }
+.t-dim { color: var(--term-dim); } .t-acc { color: var(--term-acc); } .t-ok { color: var(--term-ok); } .t-err { color: var(--term-err); }
+.t-box { border: 1px solid var(--term-dim); display: inline-block; padding: 2px 8px; margin-top: 6px; border-radius: 4px; }
+
+body[data-surface="desktop"] .term, body[data-surface="terminal"] .app { display: none; }
+
+/* SVG drawing */
+svg text { font-family: var(--body); fill: var(--fg); font-size: 12.5px; }
+.n rect { fill: var(--panel); stroke: var(--muted); stroke-width: 1.2; }
+.n.hot rect { stroke: var(--accent); stroke-width: 2; fill: var(--accent-soft); }
+.n.added rect { stroke: var(--ok); fill: var(--ok-soft); stroke-width: 1.8; }
+.n.removed rect { stroke: var(--err); fill: var(--err-soft); stroke-dasharray: 5 4; }
+.n.removed text { fill: var(--err); }
+.e line, .e path { stroke: var(--muted); stroke-width: 1.3; fill: none; }
+.e.hot line, .e.hot path { stroke: var(--accent); stroke-width: 2; }
+.e.added line { stroke: var(--ok); stroke-width: 1.8; }
+.e.removed line { stroke: var(--err); stroke-dasharray: 5 4; }
+.e text { font-size: 11px; fill: var(--muted); }
+.e .lbg { fill: var(--panel); }
+.dim { opacity: .2; transition: opacity .25s; }
+.n, .e { transition: opacity .25s; }
+.axis { stroke: var(--line); fill: none; }
+.lane { stroke: var(--line); stroke-dasharray: 3 4; }
+.actor rect { fill: var(--chip); stroke: var(--line); }
+.msg line { stroke: var(--fg); stroke-width: 1.2; }
+.msg text { font-size: 11.5px; }
+.seq.play .msg { opacity: 0; animation: msgin .35s ease forwards; }
+@keyframes msgin { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .seq.play .msg { animation: none; opacity: 1; } .dim, .n, .e { transition: none; } }
+.barfill { fill: var(--accent); } .barfill.b2 { fill: var(--s2); } .barfill.b3 { fill: var(--s3); }
+.num { font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <h1>picture-this mockups</h1>
+    <p class="muted">How <code>show-dont-tell</code>, <code>too-long-didnt-read</code> and <code>ask-the-audience</code> draw with Claude Code's built-in Visualizer. Switch surfaces to see the same moment in the desktop app (a <code>show_widget</code> widget) and in the terminal (text). These are mockups: real widgets are written fresh by Claude each time.</p>
+  </header>
+  <div class="bar">
+    <div class="seg" role="group" aria-label="Surface">
+      <button id="s-desktop" aria-pressed="true" data-s="desktop">Desktop app</button>
+      <button id="s-terminal" aria-pressed="false" data-s="terminal">Terminal</button>
+    </div>
+    <span class="legend" id="legend">Visualizer widget in the thread</span>
+  </div>
+  <main id="list" style="display:grid;gap:36px"></main>
+</div>
+
+<script>
+// ---------- drawing helpers ----------
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const bw = l => Math.round(l.length * 7.3 + 26), BH = 30;
+function edgePt(a, b) {
+  const dx = b.x - a.x, dy = b.y - a.y, hw = a.w / 2 + 3, hh = BH / 2 + 3;
+  const t = Math.min(hw / Math.abs(dx || 1e-9), hh / Math.abs(dy || 1e-9));
+  return [a.x + dx * t, a.y + dy * t];
+}
+let mk = 0;
+function graph({ nodes, edges, w, h, focus }) {
+  const id = 'm' + (mk++), by = {};
+  nodes.forEach(n => { n.w = bw(n.label); by[n.id] = n; });
+  const lit = focus ? new Set(focus) : null;
+  let s = `<svg viewBox="0 0 ${w} ${h}" role="img"><defs>` +
+    ['', 'hot', 'added', 'removed'].map(k => `<marker id="${id}${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--${k === 'hot' ? 'accent' : k === 'added' ? 'ok' : k === 'removed' ? 'err' : 'muted'})"/></marker>`).join('') + `</defs>`;
+  edges.forEach(([f, t, label, cls = '', off = 0]) => {
+    const a = by[f], b = by[t];
+    let [x1, y1] = edgePt(a, b), [x2, y2] = edgePt(b, a);
+    if (off) { const L = Math.hypot(x2 - x1, y2 - y1), px = -(y2 - y1) / L * off, py = (x2 - x1) / L * off; x1 += px; x2 += px; y1 += py; y2 += py; }
+    const dim = lit && !(lit.has(f) && lit.has(t)) ? ' dim' : '';
+    s += `<g class="e ${cls}${dim}"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" marker-end="url(#${id}${cls.split(' ')[0]})"/>`;
+    if (label) {
+      const mx = (x1 + x2) / 2 + (off ? off * 1.6 : 0), my = (y1 + y2) / 2, lw = label.length * 6.2 + 8;
+      s += `<rect class="lbg" x="${mx - lw / 2}" y="${my - 8}" width="${lw}" height="15" rx="3"/><text x="${mx}" y="${my + 3.5}" text-anchor="middle">${esc(label)}</text>`;
+    }
+    s += `</g>`;
+  });
+  nodes.forEach(n => {
+    const dim = lit && !lit.has(n.id) ? ' dim' : '';
+    s += `<g class="n ${n.cls || ''}${dim}"><rect x="${n.x - n.w / 2}" y="${n.y - BH / 2}" width="${n.w}" height="${BH}" rx="7"/>` +
+      `<text x="${n.x}" y="${n.y + 4.5}" text-anchor="middle">${esc(n.label)}</text>${n.note ? `<title>${esc(n.note)}</title>` : ''}</g>`;
+  });
+  return s + `</svg>`;
+}
+function sequence(actors, msgs) {
+  const w = 600, gap = w / actors.length, X = i => gap * i + gap / 2, h = 70 + msgs.length * 34;
+  let s = `<svg class="seq" viewBox="0 0 ${w} ${h}" role="img"><defs><marker id="sq" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--fg)"/></marker></defs>`;
+  actors.forEach((a, i) => { const bwid = bw(a);
+    s += `<line class="lane" x1="${X(i)}" y1="36" x2="${X(i)}" y2="${h - 8}"/><g class="actor"><rect x="${X(i) - bwid / 2}" y="6" width="${bwid}" height="28" rx="6"/><text x="${X(i)}" y="24.5" text-anchor="middle" style="font-weight:600">${esc(a)}</text></g>`; });
+  msgs.forEach(([f, t, l], k) => {
+    const y = 62 + k * 34, x1 = X(actors.indexOf(f)), x2 = X(actors.indexOf(t)), dir = x2 > x1 ? 1 : -1;
+    s += `<g class="msg" style="animation-delay:${k * .45}s"><line x1="${x1 + dir * 3}" y1="${y}" x2="${x2 - dir * 3}" y2="${y}" marker-end="url(#sq)"/><text x="${(x1 + x2) / 2}" y="${y - 6}" text-anchor="middle">${k + 1}. ${esc(l)}</text></g>`;
+  });
+  return s + `</svg>`;
+}
+function radar(axes, series, max) {
+  const cx = 235, cy = 165, r = 112, n = axes.length, P = (i, v) => {
+    const a = -Math.PI / 2 + i * 2 * Math.PI / n; return [cx + Math.cos(a) * r * v / max, cy + Math.sin(a) * r * v / max]; };
+  let s = `<svg class="small" viewBox="0 0 580 330" role="img">`;
+  for (let ring = 1; ring <= max; ring++) s += `<polygon class="axis" points="${axes.map((_, i) => P(i, ring).join(',')).join(' ')}"/>`;
+  axes.forEach((a, i) => { const [x, y] = P(i, max), [lx, ly] = P(i, max * 1.2);
+    s += `<line class="axis" x1="${cx}" y1="${cy}" x2="${x}" y2="${y}"/><text x="${lx}" y="${ly + 4}" text-anchor="${Math.abs(lx - cx) < 8 ? 'middle' : lx > cx ? 'start' : 'end'}" style="font-size:11.5px">${esc(a)}</text>`; });
+  Object.entries(series).forEach(([name, vals], k) => {
+    s += `<polygon points="${vals.map((v, i) => P(i, v).join(',')).join(' ')}" style="fill:var(--s${k + 1});fill-opacity:.12;stroke:var(--s${k + 1});stroke-width:2"><title>${esc(name)}: ${vals.join(', ')}</title></polygon>`;
+    s += `<rect x="420" y="${118 + k * 26}" width="12" height="12" rx="2" style="fill:var(--s${k + 1})"/><text x="440" y="${128 + k * 26}">${esc(name)}</text>`;
+  });
+  return s + `</svg>`;
+}
+function bars(values, unit = '') {
+  const e = Object.entries(values), max = Math.max(...e.map(v => v[1])), h = e.length * 34 + 10;
+  let s = `<svg class="small" viewBox="0 0 480 ${h}" role="img">`;
+  e.forEach(([k, v], i) => { const y = 8 + i * 34, wv = v / max * 290;
+    s += `<text x="0" y="${y + 17}">${esc(k)}</text><rect class="barfill${i ? ' b' + (i + 1) : ''}" x="130" y="${y + 3}" width="${wv}" height="20" rx="4"/><text class="num" x="${136 + wv}" y="${y + 17}">${v}${unit}</text>`; });
+  return s + `</svg>`;
+}
+function flowSvg(steps, hotIdx) {
+  let x = 10, s = '', pts = [];
+  steps.forEach((l, i) => { const w = bw(l); pts.push([x, w]); x += w + 40; });
+  s = `<svg class="small" viewBox="0 0 ${x - 30} 50" role="img"><defs><marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker></defs>`;
+  steps.forEach((l, i) => { const [px, w] = pts[i];
+    s += `<g class="n${i === hotIdx ? ' hot' : ''}"><rect x="${px}" y="10" width="${w}" height="${BH}" rx="7"/><text x="${px + w / 2}" y="29.5" text-anchor="middle">${esc(l)}</text></g>`;
+    if (i < steps.length - 1) s += `<g class="e"><line x1="${px + w + 4}" y1="25" x2="${px + w + 36}" y2="25" marker-end="url(#fl)"/></g>`; });
+  return s + `</svg>`;
+}
+
+// ---------- shared pieces ----------
+const user = t => `<div class="user">${esc(t)}</div>`;
+const tool = t => `<div class="toolrow">⏺ visualize · show_widget <span>(${esc(t)})</span></div>`;
+const widget = (title, body, note = '', ctl = '') => `<div class="widget"><div class="wt">${esc(title)}</div>${body}${ctl}${note ? `<div class="note">${note}</div>` : ''}</div>`;
+const term = lines => `<div class="term"><pre>${lines}</pre></div>`;
+const you = t => `<span class="t-dim">&gt;</span> ${esc(t)}\n\n`;
+const bullet = t => `<span class="t-acc">⏺</span> ${t}\n`;
+
+// ---------- scenario data ----------
+const checkout = {
+  w: 660, h: 300, nodes: [
+    { id: 'web', label: 'Web app', x: 70, y: 150 },
+    { id: 'gw', label: 'API gateway', x: 210, y: 150, cls: 'hot', note: 'every call passes here: 5 links' },
+    { id: 'auth', label: 'Auth', x: 210, y: 45 },
+    { id: 'cart', label: 'Cart', x: 380, y: 150, cls: 'hot', note: 'retries with the queue: a cycle' },
+    { id: 'price', label: 'Pricing', x: 380, y: 45 },
+    { id: 'inv', label: 'Inventory', x: 380, y: 255 },
+    { id: 'pay', label: 'Payments', x: 560, y: 45 },
+    { id: 'q', label: 'Event queue', x: 560, y: 150, cls: 'hot', note: 'failed events go back to Cart' },
+    { id: 'mail', label: 'Email', x: 560, y: 255 },
+  ],
+  edges: [['web', 'gw'], ['gw', 'auth'], ['gw', 'cart'], ['gw', 'price'], ['gw', 'inv'], ['cart', 'price'], ['cart', 'inv'], ['cart', 'pay'],
+    ['cart', 'q', 'paid', 'hot', -7], ['q', 'cart', 'retry', 'hot', -7], ['q', 'mail'], ['pay', 'q'], ['inv', 'q'], ['auth', 'cart']],
+};
+const deploy = {
+  w: 660, h: 220, nodes: [
+    { id: 'pr', label: 'Pull request', x: 70, y: 60 }, { id: 'ci', label: 'CI tests', x: 220, y: 60 },
+    { id: 'build', label: 'Build image', x: 370, y: 60 }, { id: 'stg', label: 'Staging', x: 520, y: 60 },
+    { id: 'can', label: 'Canary 5%', x: 520, y: 165, cls: 'hot', note: 'error rate decides: promote or roll back' },
+    { id: 'prod', label: 'Production', x: 300, y: 165 }, { id: 'rb', label: 'Rollback', x: 110, y: 165 },
+  ],
+  edges: [['pr', 'ci'], ['ci', 'build'], ['build', 'stg'], ['stg', 'can'], ['can', 'prod', 'healthy'], ['can', 'rb', 'errors > 1%', '', 0], ['rb', 'stg', '', '', 0]],
+  steps: [
+    { focus: ['pr', 'ci'], text: 'It starts at a pull request: merging runs CI, and nothing ships on a red build.' },
+    { focus: ['ci', 'build', 'stg'], text: 'CI builds one image, and that same image goes to staging. Nothing is rebuilt later.' },
+    { focus: ['stg', 'can'], text: 'The hard part: the canary takes 5% of traffic for 10 minutes while the error rate is watched.' },
+    { focus: ['can', 'prod', 'rb', 'stg'], text: 'Healthy goes to production; over 1% errors rolls back and the fix goes through staging again.' },
+  ],
+};
+function cmp(after) {
+  const base = [{ id: 'web', label: 'Web', x: 55, y: 50 }, { id: 'api', label: 'API', x: 170, y: 50 }, { id: 'db', label: 'Postgres', x: 170, y: 180 }];
+  const nodes = after
+    ? [...base, { id: 'cache', label: 'Redis cache', x: 170, y: 115, cls: 'added' }, { id: 'rep', label: 'Reports', x: 260, y: 115, cls: 'removed' }]
+    : [...base, { id: 'rep', label: 'Reports', x: 260, y: 115 }];
+  const edges = after
+    ? [['web', 'api'], ['api', 'cache', '', 'added'], ['cache', 'db', 'miss', 'added'], ['api', 'rep', '', 'removed'], ['rep', 'db', '', 'removed']]
+    : [['web', 'api'], ['api', 'db', 'every read'], ['api', 'rep'], ['rep', 'db']];
+  return graph({ nodes, edges, w: 320, h: 215 }).replace('<svg ', '<svg class="small" ');
+}
+
+const SCENES = [
+  {
+    id: 'offer', title: 'Complex enough: offer, then draw', plugin: 'show-dont-tell', route: 'static · graph',
+    why: '9 services and 14 calls with a retry cycle pass the gate, so Claude says why and offers pictures. You pick one.',
+    desktop: () => user('how does checkout work?') + `<div class="claude">
+      <p>Checkout enters through the API gateway, which checks Auth and hands the basket to Cart. Cart prices it with Pricing, reserves stock in Inventory and charges Payments, then puts a <em>paid</em> event on the queue. Failed events go back to Cart to retry.</p>
+      <p><strong>This is 9 services, 14 calls, and a retry cycle between Cart and the event queue.</strong></p>
+      <div class="ask"><div class="q">Picture · Which picture would help?</div><div class="opts">
+        <div class="opt sel"><b>Graph (Recommended)</b><pre>Gateway ─▶ Auth, Cart
+Cart ⇄ Queue (retry)</pre></div>
+        <div class="opt"><b>Tour</b><pre>1. entry: Gateway
+2. Cart's calls
+3. the retry cycle</pre></div>
+        <div class="opt"><b>Sequence</b><pre>1. Web → Gateway
+2. Gateway → Cart
+…</pre></div>
+        <div class="opt"><b>Text is fine</b><pre>no picture</pre></div>
+      </div></div>
+      ${tool('Checkout services')}
+      ${widget('Checkout services', graph(checkout), 'Highlighted: where the complexity is. Hover a part for why. My reading of the code; tests and config not shown.')}
+    </div>`,
+    terminal: () => term(you('how does checkout work?') + bullet('Checkout enters through the API gateway, which checks Auth and hands\n  the basket to Cart. Cart prices, reserves stock and charges, then puts\n  a paid event on the queue. Failed events go back to Cart to retry.\n\n  This is 9 services, 14 calls, and a retry cycle between Cart and the\n  event queue.') +
+      `\n<span class="t-dim">  Picture ─ Which picture would help?</span>\n  <span class="t-acc">❯ 1. Graph (Recommended)</span>\n    2. Tour\n    3. Sequence\n    4. Text is fine\n\n` +
+      bullet(`Checkout services\n\n    Web app ─▶ <span class="t-acc">● API gateway</span> ─▶ Auth, Pricing, Inventory\n                    │\n                    ▼\n               <span class="t-acc">● Cart</span> ─▶ Pricing, Inventory, Payments\n                 │  ▲\n            paid │  │ retry\n                 ▼  │\n            <span class="t-acc">● Event queue</span> ─▶ Email\n\n  <span class="t-dim">● where the complexity is · my reading of the code</span>`)),
+  },
+  {
+    id: 'simple', title: 'Too simple: no picture', plugin: 'show-dont-tell', route: 'text only',
+    why: 'A single fix is below the gate. Claude answers in text and offers nothing.',
+    desktop: () => user('rename foo to bar in utils.go') + `<div class="claude"><p>Renamed <code>foo</code> to <code>bar</code> in <code>utils.go</code> (3 uses, 1 in a test). Build passes.</p></div>`,
+    terminal: () => term(you('rename foo to bar in utils.go') + bullet('Renamed foo to bar in utils.go (3 uses, 1 in a test). Build passes.')),
+  },
+  {
+    id: 'seq', title: 'You asked for a picture: no offer', plugin: 'show-dont-tell', route: 'guided · sequence',
+    why: 'Asking for a picture skips the offer. Claude goes straight to a sequence you can replay.',
+    desktop: () => user('draw the login flow') + `<div class="claude"><p>Login is four parties and six messages. The password is checked in Auth, never in the app.</p>${tool('Login flow')}
+      ${widget('Login flow', sequence(['Browser', 'App', 'Auth', 'Users DB'], [['Browser', 'App', 'POST /login'], ['App', 'Auth', 'verify(email, pw)'], ['Auth', 'Users DB', 'find user'], ['Users DB', 'Auth', 'hash + salt'], ['Auth', 'App', 'session token'], ['App', 'Browser', 'Set-Cookie']]), '', `<div class="controls"><button data-replay>↻ Replay</button></div>`)}</div>`,
+    terminal: () => term(you('draw the login flow') + bullet('Login is four parties and six messages. The password is checked in\n  Auth, never in the app.\n\n  Login flow\n  1. Browser → App: POST /login\n  2. App → Auth: verify(email, pw)\n  3. Auth → Users DB: find user\n  4. Users DB → Auth: hash + salt\n  5. Auth → App: session token\n  6. App → Browser: Set-Cookie')),
+  },
+  {
+    id: 'tour', title: 'A big idea, step by step', plugin: 'show-dont-tell', route: 'guided · tour',
+    why: 'A process that only makes sense in stages becomes a tour. Back and Next run inside the widget, with no model call.',
+    desktop: () => user('walk me through how a deploy works') + `<div class="claude"><p>A deploy is seven stages with one decision point, the canary. Here it is a step at a time.</p>${tool('How a deploy ships')}
+      <div class="widget" data-tour><div class="wt">How a deploy ships</div><div data-tour-svg></div>
+      <div class="caption" data-tour-text></div>
+      <div class="controls"><button data-back>Back</button><button data-next>Next</button><span class="muted" data-tour-n style="font-size:13px"></span></div></div></div>`,
+    terminal: () => term(you('walk me through how a deploy works') + bullet('A deploy is seven stages with one decision point, the canary.\n\n  How a deploy ships\n  1. <span class="t-acc">●</span> Pull request ─▶ CI tests\n     Nothing ships on a red build.\n  2. <span class="t-acc">●</span> CI tests ─▶ Build image ─▶ Staging\n     One image, never rebuilt.\n  3. <span class="t-acc">●</span> Staging ─▶ Canary 5%\n     The hard part: 10 minutes on 5% of traffic, error rate watched.\n  4. <span class="t-acc">●</span> Canary ─healthy─▶ Production\n     Canary ─errors &gt; 1%─▶ Rollback ─▶ Staging')),
+  },
+  {
+    id: 'compare', title: 'Before / after: what a change does', plugin: 'show-dont-tell', route: 'before/after · compare',
+    why: 'A PR that touches dependent parts is drawn as Today and After on one layout, so only the changes move.',
+    desktop: () => user('what does this PR change?') + `<div class="claude"><p>It puts a Redis cache in front of Postgres for reads and removes the Reports service; reports now run as SQL views.</p>${tool('PR #482')}
+      <div class="widget"><div class="wt">PR #482: read cache</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px">
+      <div><div class="note" style="font-weight:600">Today</div>${cmp(false)}</div><div><div class="note" style="font-weight:600">After</div>${cmp(true)}</div></div>
+      <div class="note">Added parts are solid green; removed parts are dashed red.</div></div></div>`,
+    terminal: () => term(you('what does this PR change?') + bullet('It puts a Redis cache in front of Postgres for reads and removes the\n  Reports service; reports now run as SQL views.\n\n  PR #482: read cache\n    Web ─▶ API\n  <span class="t-ok">+</span>        API ─▶ <span class="t-ok">Redis cache</span> ─miss─▶ Postgres\n  <span class="t-err">−</span>        API ─▶ <span class="t-err">Reports</span> ─▶ Postgres\n  <span class="t-err">−</span>        API ─every read─▶ Postgres')),
+  },
+  {
+    id: 'radar', title: 'Weighing options', plugin: 'show-dont-tell', route: 'options · radar',
+    why: '3 options on 5 criteria. A radar is offered first; a markdown table is the plain alternative.',
+    desktop: () => user('Postgres vs Mongo vs DynamoDB for the orders service?') + `<div class="claude"><p>Postgres leads for this shape of data: orders are relational and the team already runs it. DynamoDB only wins on scale you don't have yet.</p>${tool('Orders store')}
+      ${widget('Orders store options', radar(['Fits the data', 'Ease to run', 'Scale', 'Cost', 'Team knows it'], { Postgres: [5, 4, 3, 4, 5], MongoDB: [3, 3, 4, 3, 2], DynamoDB: [2, 5, 5, 3, 1] }, 5), 'Scores are my estimates (1 to 5). Hover a shape for its scores.')}</div>`,
+    terminal: () => term(you('Postgres vs Mongo vs DynamoDB for the orders service?') + bullet('Postgres leads for this shape of data: orders are relational and the\n  team already runs it.\n\n  | Criterion      | Postgres | MongoDB | DynamoDB |\n  |----------------|----------|---------|----------|\n  | Fits the data  | 5        | 3       | 2        |\n  | Ease to run    | 4        | 3       | 5        |\n  | Scale          | 3        | 4       | 5        |\n  | Cost           | 4        | 3       | 3        |\n  | Team knows it  | 5        | 2       | 1        |\n  <span class="t-dim">scores are my estimates</span>')),
+  },
+  {
+    id: 'tldr', title: 'TL;DR after a big answer', plugin: 'too-long-didnt-read', route: 'Claude picks the shape',
+    why: 'In smart mode the answer was big (1,200+ characters, 15+ lines or 5+ tool calls), so Claude ends with a small TL;DR picture that fits what it said. If it draws none, a toast shows instead.',
+    sub: ['Scored options', 'A plan', 'No TL;DR drawn'],
+    desktop: k => [
+      user('which caching approach should we use?') + `<div class="claude"><p>… (a long comparison of three caching approaches, 1,800 characters) …</p>${tool('TL;DR')}${widget('TL;DR: Redis wins', bars({ Redis: 8, 'In-memory': 5, CDN: 3 }, '/10'), 'Shared across instances, survives deploys. Next: add a 5-minute TTL on product reads.')}</div>`,
+      user('how do we migrate the users table?') + `<div class="claude"><p>… (a long migration plan with 9 tool calls) …</p>${tool('TL;DR')}${widget('TL;DR: four steps, one risky', flowSvg(['Back up', 'Dual-write', 'Backfill', 'Switch reads'], 2), 'Backfill is the risk: 40M rows, run it off-peak in batches.')}</div>`,
+      user('why is the build slow?') + `<div class="claude"><p>… (a long answer, 1,500 characters, with no TL;DR picture) …</p><p class="muted" style="font-size:13px">Claude drew no TL;DR, so tldr falls back to a toast.</p></div><div class="toast">TL;DR Tests run serially\nJest uses 1 worker in CI\nSet maxWorkers=50%</div>`,
+    ][k],
+    terminal: k => term([
+      you('which caching approach should we use?') + bullet('… (a long comparison of three caching approaches) …\n\n  <strong>TL;DR</strong> Redis wins\n  Redis      <span class="t-acc">████████</span> 8\n  In-memory  █████    5\n  CDN        ███      3\n  Next: add a 5-minute TTL on product reads.'),
+      you('how do we migrate the users table?') + bullet('… (a long migration plan) …\n\n  <strong>TL;DR</strong> four steps, one risky\n  Back up ──▶ Dual-write ──▶ <span class="t-acc">● Backfill</span> ──▶ Switch reads\n  Backfill is the risk: 40M rows, off-peak, in batches.'),
+      you('why is the build slow?') + bullet('… (a long answer, no TL;DR) …') + `\n<span class="t-box">TL;DR Tests run serially\nJest uses 1 worker in CI\nSet maxWorkers=50%</span>`,
+    ][k]),
+  },
+  {
+    id: 'audience', title: 'A poll of subagents', plugin: 'ask-the-audience', route: 'table + widget',
+    why: 'Five independent subagents vote. The tally is always a markdown table; the Visualizer adds a bar chart where it is available.',
+    desktop: () => user('ask the audience: where should the rate limiter live?') + `<div class="claude"><p>4 of 5 voters pick the gateway: one place to enforce it, and it already sees every request.</p>
+      <table class="md"><tr><th>Option</th><th>Votes</th><th>Main reason</th></tr><tr><td>A: API gateway</td><td>4</td><td>one place, sees every call</td></tr><tr><td>B: Each service</td><td>1</td><td>per-service limits</td></tr><tr><td>C: CDN edge</td><td>0</td><td>no user identity there</td></tr></table>
+      ${tool('The audience says')}${widget('The audience says', bars({ 'A: Gateway': 4, 'B: Each service': 1, 'C: CDN edge': 0 }))}</div>`,
+    terminal: () => term(you('ask the audience: where should the rate limiter live?') + bullet('4 of 5 voters pick the gateway: one place to enforce it, and it\n  already sees every request.\n\n  | Option            | Votes | Main reason                |\n  |-------------------|-------|----------------------------|\n  | A: API gateway    | 4     | one place, sees every call |\n  | B: Each service   | 1     | per-service limits         |\n  | C: CDN edge       | 0     | no user identity there     |')),
+  },
+];
+
+// ---------- render ----------
+const list = document.getElementById('list');
+SCENES.forEach(sc => {
+  const el = document.createElement('section'); el.className = 'sc'; el.id = sc.id;
+  el.innerHTML = `<div class="meta"><h2>${esc(sc.title)}</h2><span class="tag">${esc(sc.plugin)}</span><span class="tag route">${esc(sc.route)}</span></div>
+    <p class="muted">${esc(sc.why)}</p>${sc.sub ? `<div class="seg sub" role="group" aria-label="Example">${sc.sub.map((s, i) => `<button id="${sc.id}-sub${i}" data-k="${i}" aria-pressed="${i === 0}">${esc(s)}</button>`).join('')}</div>` : ''}
+    <div data-body></div>`;
+  list.appendChild(el);
+  const body = el.querySelector('[data-body]');
+  const draw = k => { body.innerHTML = `<div class="app">${sc.desktop(k)}</div>${sc.terminal(k)}`; wire(body); };
+  draw(0);
+  el.querySelectorAll('.sub button').forEach(b => b.onclick = () => {
+    el.querySelectorAll('.sub button').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(+b.dataset.k); });
+});
+
+function wire(root) {
+  root.querySelectorAll('[data-replay]').forEach(b => b.onclick = () => {
+    const s = b.closest('.widget').querySelector('svg.seq'); s.classList.remove('play'); void s.getBoundingClientRect(); s.classList.add('play'); });
+  root.querySelectorAll('[data-tour]').forEach(t => {
+    let i = -1; const n = deploy.steps.length;
+    const show = () => {
+      const st = deploy.steps[i];
+      t.querySelector('[data-tour-svg]').innerHTML = graph({ ...deploy, nodes: deploy.nodes.map(x => ({ ...x })), focus: st ? st.focus : null });
+      t.querySelector('[data-tour-text]').textContent = st ? st.text : 'Overview: the whole pipeline. Press Next to walk it.';
+      t.querySelector('[data-tour-n]').textContent = st ? `Step ${i + 1} of ${n}` : 'Overview';
+      t.querySelector('[data-back]').disabled = i < 0; t.querySelector('[data-next]').disabled = i >= n - 1;
+    };
+    t.querySelector('[data-back]').onclick = () => { i--; show(); };
+    t.querySelector('[data-next]').onclick = () => { i++; show(); };
+    show();
+  });
+}
+
+function setSurface(s) {
+  document.body.dataset.surface = s;
+  document.querySelectorAll('.bar .seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === s));
+  document.getElementById('legend').textContent = s === 'desktop' ? 'Visualizer widget in the thread' : 'No Visualizer: text in the reply';
+  try { localStorage.setItem('surface', s); } catch (e) {}
+}
+document.querySelectorAll('.bar .seg button').forEach(b => b.onclick = () => setSurface(b.dataset.s));
+let saved = 'desktop'; try { saved = localStorage.getItem('surface') || 'desktop'; } catch (e) {}
+setSurface(saved === 'terminal' ? 'terminal' : 'desktop');
+</script>
+</body>
+</html>

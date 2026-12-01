@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.0
+
+- `picture-this` is now a skill only: `show-dont-tell` draws the picked picture with Claude Code's built-in Visualizer (`mcp__visualize__show_widget`) in the thread, falls back to Mermaid in the side panel, then to text. The mod is gone: ```ui blocks, the `mcp__picture-this__show` tool, its layout and SVG drawing, and the theme and skins colour tables. The three modes (static, before/after, guided) and the gate are unchanged. In the terminal and VS Code, pictures are now text.
+- `too-long-didnt-read` (still depends on `picture-this`): after a big answer Claude ends it with a TL;DR picture it picks to fit (bars, flow, before/after, small graph, Verdict / Why / Next tree), drawn with the Visualizer when the request offers it, as text otherwise. The mod no longer makes the chart itself with a Haiku call; a three-line toast shows only when a TL;DR was due and none was drawn. Option `widget` is now `picture`.
+- `ask-the-audience` shows the tally as a markdown table, with a bar chart from the Visualizer where available.
+- `picture-this/docs/mockups.html`: eight examples on the desktop app and in the terminal.
+- `picture-this`, `too-long-didnt-read` and `your-call` are now 0.8.0; the other plugins are unchanged at 0.7.0.
+
 ## 0.7.1
 
 - `picture-this`: fixed the `show` tool failing on every call ("result that does not match its output shape ... expected string, received object"). It now returns its result as a string; the test checks the type, so the mock host can no longer hide it.

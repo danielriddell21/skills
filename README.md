@@ -68,10 +68,9 @@ For a live subagent panel, use [`savvy-progress`](https://github.com/johnnyvizz/
 
 | Part | Type | What it does |
 |---|---|---|
-| show-dont-tell | skill | Judges complexity, says why, offers picture options (AskUserQuestion with previews) |
-| ```ui blocks | mod | Static, before/after and guided pictures: graphs (hot, heat, diff, zoom), compare panels, tours, storyboards, replayed sequences, swimlanes, timelines, matrices, sankeys, treemaps, radar, quadrants |
-| show | tool | Same components when the picture is the whole answer |
-| side panel | skill | Diagrams too big for the thread go out as Mermaid |
+| show-dont-tell | skill | Judges complexity, says why, offers picture options (AskUserQuestion with previews), then draws the one picked: static, before/after or guided |
+| Visualizer | built-in | Claude Code's own `show_widget` draws it in the thread |
+| side panel / text | fallback | Mermaid in the side panel where there is no Visualizer; text in the terminal |
 
 ### `looks-good-to-me`
 
@@ -88,7 +87,7 @@ For a live subagent panel, use [`savvy-progress`](https://github.com/johnnyvizz/
 
 ### `too-long-didnt-read`
 
-*mod* — `/tldr` summary; a small summary is a toast, a bigger one a chart (bars, flow or tree) under the answer, drawn by `your-call` (a dependency); modes off, on, auto, smart
+*mod* — `/tldr` summary; big answers end with a TL;DR picture Claude picks, drawn via `picture-this` (a dependency) with the built-in Visualizer; modes off, on, auto, smart
 
 ### `tell-me-the-damage`
 

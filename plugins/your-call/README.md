@@ -14,7 +14,7 @@ Mod + skills for decisions.
 - Options: `autoConfirm`, `rememberPicks`, `idleMinutes`, `giveUpMinutes`, `confidence`, `timeoutPick` (use the recommended option if you never answer).
 - A step may carry `viz`: bars, quadrant, tree or flow, drawn as text charts that mark your pick.
 
-Charts in Claude's replies moved to `picture-this` (```ui blocks; older ```viz blocks still draw there).
+Charts in Claude's replies are drawn by Claude Code's built-in Visualizer (see `picture-this`'s `show-dont-tell` skill).
 
 **Skills**
 - `ask-dont-guess`: list assumptions, ask before non-trivial or irreversible actions, show what will run, report what happened.

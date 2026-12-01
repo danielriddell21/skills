@@ -1,7 +1,7 @@
 {
   "name": "too-long-didnt-read",
-  "version": "0.7.0",
-  "description": "Mod: /tldr summarizes the last answer; big answers get a small chart (bars, flow or tree), drawn in the thread under the answer by picture-this. Modes off, on, auto, smart",
+  "version": "0.8.0",
+  "description": "Mod: /tldr summarizes the last answer; after big answers Claude ends with a TL;DR picture it picks (drawn with the built-in Visualizer, via picture-this's show-dont-tell). Modes off, on, auto, smart",
   "author": {
     "name": "Daniel Riddell"
   },
@@ -26,14 +26,13 @@
         "smart"
       ]
     },
-    "widget": {
+    "picture": {
       "type": "boolean",
-      "title": "Chart under the answer",
-      "description": "Show auto summaries as a small chart under the answer (drawn by picture-this) instead of a toast",
+      "title": "TL;DR picture",
+      "description": "After big answers, Claude ends with a TL;DR picture (Visualizer, or text where it isn't available) instead of a toast",
       "default": true
     }
   },
-  "types": "./types/index.d.ts",
   "dependencies": [
     "picture-this"
   ]

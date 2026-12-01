@@ -7,13 +7,7 @@ One opinion can be wrong; a spread of independent ones shows how contested the c
 1. **Frame one question** with 2-5 labelled options (A, B, C...) plus the shared context. Same text for every voter; no hint of your preference.
 2. **Pick 3-5 voters, in parallel, no cross-talk.** Mix models for diversity (haiku, sonnet, opus) and give each a different lens if it helps (cost, risk, simplicity, maintainability). A panel of identical models agreeing is weak evidence.
 3. **Each voter returns** one line: `vote: <letter>; confidence: low|med|high; why: <one sentence>`. Read-only; no edits.
-4. **Tally and show it** as a chart in the reply:
-
-````
-```ui
-{"type":"bars","title":"The audience says","values":{"A: Redis":3,"B: In-memory":1,"C: CDN":1}}
-```
-````
+4. **Tally and show it** in the reply as a markdown table (option, votes, main reason), most votes first. Where Claude Code's Visualizer (`mcp__visualize__show_widget`) is available, add a small bar chart of the tally under it.
 
 5. **Read the result honestly:**
    - 80%+ agree: report the winner and the main dissent.
@@ -23,4 +17,4 @@ One opinion can be wrong; a spread of independent ones shows how contested the c
 
 Cost: N subagent runs. Use `phone-a-friend` when one opinion is enough.
 
-Pairs with: `phone-a-friend`, `show-dont-tell` (the chart, drawn by `picture-this`), `ask-dont-guess`.
+Pairs with: `phone-a-friend`, `show-dont-tell` (`picture-this`), `ask-dont-guess`.

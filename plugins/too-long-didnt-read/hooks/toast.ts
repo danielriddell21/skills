@@ -34,7 +34,7 @@ export const fitToast = (text: string): string => {
     .map(l => l.replace(/\s+/g, ' ').trim())
     .filter(Boolean)
   const kept = lines.slice(0, TOAST_LINES).map(l => clip(l))
-  if (lines.length > TOAST_LINES) kept[TOAST_LINES - 1] = clip(`${kept[TOAST_LINES - 1].replace(/…$/, '')} …`)
+  if (lines.length > TOAST_LINES) kept[TOAST_LINES - 1] = clip(`${(kept[TOAST_LINES - 1] ?? '').replace(/…$/, '')} …`)
   return kept.join('\n')
 }
 

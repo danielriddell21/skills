@@ -82,6 +82,7 @@ test('variants publish different flags; only yolo allows dangerous things', { pl
   const flags: Record<string, unknown> = {}
   for (const v of ['safe', 'decide', 'plan', 'push', 'yolo']) {
     await run($, v)
+    if (v === 'decide' || v === 'yolo') await run($, v)
     await $.prompt.submit({ text: 'go' } as never)
     const a = (await gate($)).allow
     flags[v] = [a.pick, a.plan.medium, a.plan.ship, a.danger]
@@ -111,11 +112,13 @@ test('the chip counts what the consumers approved this turn and /lgtm log lists 
 
 test('the chip says it is armed, Off turns it off, yolo gets the warning chip', async ($, on) => {
   base(on)
+  expect(await run($, 'decide')).toContain('Run /lgtm decide again')
   await run($, 'decide')
   const m = await $.ui.mount({ plugin: 'looks-good-to-me', surface: 'terminal', component: 'AbovePrompt', props })
   expect(await m.find({ text: /✓ lgtm decide \(next turn\)/ } as never)).toBeTruthy()
   await m.press({ key: 'lgtm-off' } as never)
   expect(await run($, 'status')).toContain('off')
+  await run($, 'yolo')
   await run($, 'yolo')
   await m.unmount()
   const m2 = await $.ui.mount({ plugin: 'looks-good-to-me', surface: 'terminal', component: 'AbovePrompt', props })
@@ -126,4 +129,15 @@ test('unknown words say what exists; a bare /lgtm uses defaultVariant', { option
   base(on)
   expect(await run($, 'banana')).toContain('Variants: safe, decide, plan, push, yolo')
   expect(await run($, '')).toContain('lgtm plan')
+})
+
+test('decide and yolo warn first and arm only when repeated; anything else cancels', { plugins: [reader as never] }, async ($, on) => {
+  base(on)
+  expect(await run($, 'yolo')).toContain('hands every decision to Claude')
+  expect(await gate($)).toBeNull()
+  await run($, 'status')
+  expect(await run($, 'yolo')).toContain('Run /lgtm yolo again')
+  expect(await run($, 'yolo')).toContain('lgtm yolo for the next turn')
+  expect(await gate($)).toMatchObject({ mode: 'yolo', phase: 'armed' })
+  expect(await run($, 'safe')).toContain('lgtm safe for the next turn')
 })

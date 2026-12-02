@@ -326,26 +326,31 @@ Cart ⇄ Queue (retry)</pre></div>
   },
   {
     id: 'tldr', title: 'TL;DR after a big answer', plugin: 'too-long-didnt-read', route: 'Claude picks the shape',
-    why: 'In smart mode the answer was big (1,200+ characters, 15+ lines or 5+ tool calls), so Claude ends with a small TL;DR picture that fits what it said. If it draws none, a toast shows instead.',
+    why: 'In smart mode the answer was big (1,200+ characters, 15+ lines or 5+ tool calls), so Claude ends with a small TL;DR picture that fits what it said: what happened, what is open, and your options, never a verdict. If it draws none, a toast shows instead.',
     sub: ['Scored options', 'A plan', 'No TL;DR drawn'],
     desktop: k => [
-      user('which caching approach should we use?') + `<div class="claude"><p>… (a long comparison of three caching approaches, 1,800 characters) …</p>${tool('TL;DR')}${widget('TL;DR: Redis wins', bars({ Redis: 8, 'In-memory': 5, CDN: 3 }, '/10'), 'Shared across instances, survives deploys. Next: add a 5-minute TTL on product reads.')}</div>`,
-      user('how do we migrate the users table?') + `<div class="claude"><p>… (a long migration plan with 9 tool calls) …</p>${tool('TL;DR')}${widget('TL;DR: four steps, one risky', flowSvg(['Back up', 'Dual-write', 'Backfill', 'Switch reads'], 2), 'Backfill is the risk: 40M rows, run it off-peak in batches.')}</div>`,
-      user('why is the build slow?') + `<div class="claude"><p>… (a long answer, 1,500 characters, with no TL;DR picture) …</p><p class="muted" style="font-size:13px">Claude drew no TL;DR, so tldr falls back to a toast.</p></div><div class="toast">TL;DR Tests run serially\nJest uses 1 worker in CI\nSet maxWorkers=50%</div>`,
+      user('which caching approach should we use?') + `<div class="claude"><p>… (a long comparison of three caching approaches, 1,800 characters) …</p>${tool('TL;DR')}${widget('TL;DR: three options, your call', bars({ Redis: 8, 'In-memory': 5, CDN: 3 }, '/10'), 'Scores are my estimates. Open: do reads need to be shared across instances? Your options: Redis, in-memory or CDN.')}</div>`,
+      user('how do we migrate the users table?') + `<div class="claude"><p>… (a long migration plan with 9 tool calls) …</p>${tool('TL;DR')}${widget('TL;DR: four steps, one risky', flowSvg(['Back up', 'Dual-write', 'Backfill', 'Switch reads'], 2), 'Open: backfill is 40M rows. Your options: off-peak in one run, or in batches over a week.')}</div>`,
+      user('why is the build slow?') + `<div class="claude"><p>… (a long answer, 1,500 characters, with no TL;DR picture) …</p><p class="muted" style="font-size:13px">Claude drew no TL;DR, so tldr falls back to a toast.</p></div><div class="toast">TL;DR Tests run serially in CI\nOpen: is CI CPU the limit?\nDecide: raise Jest workers or not</div>`,
     ][k],
     terminal: k => term([
-      you('which caching approach should we use?') + bullet('… (a long comparison of three caching approaches) …\n\n  <strong>TL;DR</strong> Redis wins\n  Redis      <span class="t-acc">████████</span> 8\n  In-memory  █████    5\n  CDN        ███      3\n  Next: add a 5-minute TTL on product reads.'),
-      you('how do we migrate the users table?') + bullet('… (a long migration plan) …\n\n  <strong>TL;DR</strong> four steps, one risky\n  Back up ──▶ Dual-write ──▶ <span class="t-acc">● Backfill</span> ──▶ Switch reads\n  Backfill is the risk: 40M rows, off-peak, in batches.'),
-      you('why is the build slow?') + bullet('… (a long answer, no TL;DR) …') + `\n<span class="t-box">TL;DR Tests run serially\nJest uses 1 worker in CI\nSet maxWorkers=50%</span>`,
+      you('which caching approach should we use?') + bullet('… (a long comparison of three caching approaches) …\n\n  <strong>TL;DR</strong> three options, your call\n  Redis      <span class="t-acc">████████</span> 8\n  In-memory  █████    5\n  CDN        ███      3\n  Open: do reads need sharing across instances?\n  Your options: Redis, in-memory or CDN.'),
+      you('how do we migrate the users table?') + bullet('… (a long migration plan) …\n\n  <strong>TL;DR</strong> four steps, one risky\n  Back up ──▶ Dual-write ──▶ <span class="t-acc">● Backfill</span> ──▶ Switch reads\n  Open: backfill is 40M rows.\n  Your options: off-peak in one run, or batches over a week.'),
+      you('why is the build slow?') + bullet('… (a long answer, no TL;DR) …') + `\n<span class="t-box">TL;DR Tests run serially in CI\nOpen: is CI CPU the limit?\nDecide: raise Jest workers or not</span>`,
     ][k]),
   },
   {
     id: 'audience', title: 'A poll of subagents', plugin: 'ask-the-audience', route: 'table + widget',
-    why: 'Five independent subagents vote. The tally is always a markdown table; the Visualizer adds a bar chart where it is available.',
+    why: 'Five independent subagents vote. The tally is a markdown table (plus a Visualizer chart where available), and the decision always goes to you through your-call, however one-sided the vote.',
     desktop: () => user('ask the audience: where should the rate limiter live?') + `<div class="claude"><p>4 of 5 voters pick the gateway: one place to enforce it, and it already sees every request.</p>
       <table class="md"><tr><th>Option</th><th>Votes</th><th>Main reason</th></tr><tr><td>A: API gateway</td><td>4</td><td>one place, sees every call</td></tr><tr><td>B: Each service</td><td>1</td><td>per-service limits</td></tr><tr><td>C: CDN edge</td><td>0</td><td>no user identity there</td></tr></table>
-      ${tool('The audience says')}${widget('The audience says', bars({ 'A: Gateway': 4, 'B: Each service': 1, 'C: CDN edge': 0 }))}</div>`,
-    terminal: () => term(you('ask the audience: where should the rate limiter live?') + bullet('4 of 5 voters pick the gateway: one place to enforce it, and it\n  already sees every request.\n\n  | Option            | Votes | Main reason                |\n  |-------------------|-------|----------------------------|\n  | A: API gateway    | 4     | one place, sees every call |\n  | B: Each service   | 1     | per-service limits         |\n  | C: CDN edge       | 0     | no user identity there     |')),
+      ${tool('The audience says')}${widget('The audience says', bars({ 'A: Gateway': 4, 'B: Each service': 1, 'C: CDN edge': 0 }))}
+      <div class="ask"><div class="q">your-call · Where should the rate limiter live?</div><div class="opts">
+        <div class="opt"><b>A: API gateway ★ recommended</b><pre>4 votes · one place, sees every call</pre></div>
+        <div class="opt"><b>B: Each service</b><pre>1 vote · per-service limits</pre></div>
+        <div class="opt"><b>C: CDN edge</b><pre>0 votes · no user identity there</pre></div>
+      </div><div class="note" style="font-size:12.5px;color:var(--muted)">Nothing is preselected: the vote is evidence, you pick.</div></div></div>`,
+    terminal: () => term(you('ask the audience: where should the rate limiter live?') + bullet('4 of 5 voters pick the gateway: one place to enforce it, and it\n  already sees every request.\n\n  | Option            | Votes | Main reason                |\n  |-------------------|-------|----------------------------|\n  | A: API gateway    | 4     | one place, sees every call |\n  | B: Each service   | 1     | per-service limits         |\n  | C: CDN edge       | 0     | no user identity there     |\n\n<span class="t-dim">  your-call ─ Where should the rate limiter live?</span>\n  ❯ 1. A: API gateway  ★ recommended\n    2. B: Each service\n    3. C: CDN edge')),
   },
 ];
 

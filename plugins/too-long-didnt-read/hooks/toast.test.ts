@@ -37,7 +37,7 @@ test('wrapCount mirrors the engine: newlines then word wrap at 40', () => {
   expect(wrapCount('x'.repeat(100))).toBe(3)
 })
 
-test('toastFrom: summary becomes a toast that fits, verdict first with the TL;DR prefix', () => {
+test('toastFrom: summary becomes a toast that fits, what happened first with the TL;DR prefix', () => {
   const t = toastFrom('1. Use Redis\n- shared across instances and TTL friendly\n* run the migration and redeploy it today please')
   expect(t.split('\n')[0]).toBe('TL;DR Use Redis')
   expect(fits(t)).toBe(true)

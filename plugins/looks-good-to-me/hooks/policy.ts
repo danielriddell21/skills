@@ -12,12 +12,19 @@ export type Risk = 'low' | 'medium' | 'high'
 export type Action = 'read' | 'edit' | 'ship' | 'delete' | 'other'
 export type Info = { risk?: Risk; action?: Action; recommended?: boolean }
 
+// Each line says what the variant hands to Claude: a pick is Claude deciding for you, a plan item is approving what it listed.
 export const DESCRIPTIONS: Record<Variant, string> = {
-  safe: 'picks the recommended option; approves low/medium-risk plan items (no commit/push, no delete)',
-  decide: 'picks the recommended option on your-call questions, nothing else',
-  plan: 'approves low/medium-risk plan items, nothing else',
-  push: 'safe, plus commit/push plan items',
-  yolo: 'approves everything, dangerous commands included (only catastrophic ones still ask); also /lgtm fuck it',
+  safe: 'Claude takes its own recommended option on your-call questions for you; low/medium-risk plan items approved (no commit/push, no delete)',
+  decide: 'Claude takes its own recommended option on your-call questions for you, nothing else',
+  plan: 'low/medium-risk plan items approved; every question still comes to you',
+  push: 'as safe (Claude takes its own recommendation for you), plus commit/push plan items',
+  yolo: 'Claude decides everything for you, dangerous commands and sensitive writes included (only catastrophic ones still ask); also /lgtm fuck it',
+}
+
+/** Variants that hand the whole decision to Claude: arming them takes the same command twice. */
+export const WARN: Partial<Record<Variant, string>> = {
+  decide: 'lgtm decide hands your-call questions to Claude: it takes its own recommendation instead of asking you.',
+  yolo: 'lgtm yolo hands every decision to Claude, dangerous commands and sensitive writes included.',
 }
 
 export const allow = (mode: Variant | null | undefined, kind: Kind, info: Info = {}): boolean => {

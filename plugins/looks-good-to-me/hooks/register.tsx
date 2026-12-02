@@ -4,7 +4,7 @@ import type { Register } from 'claude-code'
 import type { Approval } from '../types'
 
 import { RANK, chipKey, injectChips, isEmpty } from './chips'
-import { DESCRIPTIONS, VARIANTS, matrixFor, parse } from './policy'
+import { DESCRIPTIONS, VARIANTS, WARN, matrixFor, parse } from './policy'
 import type { Variant } from './policy'
 
 const gate = atom({ plugin: 'looks-good-to-me', key: 'gate' } as const, { mode: null, phase: 'off', since: 0, allow: null })
@@ -32,6 +32,8 @@ const readAll = async ($: any): Promise<Approval[]> => {
 export const register: Register = (on, options) => {
   const dflt: Variant = (VARIANTS as string[]).includes(String(options.defaultVariant)) ? (options.defaultVariant as Variant) : 'safe'
   let last: Approval[] = []
+  // A variant that hands the decision to Claude (WARN) arms only when asked for twice in a row.
+  let warned: Variant | null = null
 
   on('session.start', async ($, e, next) => {
     await $.command.register({
@@ -43,6 +45,8 @@ export const register: Register = (on, options) => {
 
   on('command.run', { command: 'lgtm' }, async ($, e) => {
     const p = parse(e.args)
+    const confirming = warned
+    warned = null
 
     if (p.cmd === 'log') {
       const g = await read($, gate)
@@ -61,6 +65,10 @@ export const register: Register = (on, options) => {
     if (p.cmd !== 'arm') return { text: 'Usage: /lgtm [safe|decide|plan|push|yolo|off|log]' }
 
     const mode = p.mode ?? dflt
+    if (WARN[mode] && confirming !== mode) {
+      warned = mode
+      return { text: `⚠ ${WARN[mode]}\nRun /lgtm ${mode} again to arm it for the next turn, or anything else to cancel.` }
+    }
     // Armed: it opens when the next turn starts. Nothing is approved before that.
     await update($, gate, g => ({ mode, phase: 'armed', since: g.since, allow: null }))
     return { text: `lgtm ${mode} for the next turn: ${DESCRIPTIONS[mode]}.` }
@@ -68,6 +76,7 @@ export const register: Register = (on, options) => {
 
   // The gate opens when the turn starts and closes when it ends: "this turn only".
   on('prompt.submit', async ($, e, next) => {
+    warned = null
     const g = await read($, gate)
     if (g.phase === 'armed' && g.mode && e.origin === undefined) {
       const now = await $.clock.now()

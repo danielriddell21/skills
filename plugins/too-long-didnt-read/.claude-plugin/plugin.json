@@ -1,6 +1,6 @@
 {
   "name": "too-long-didnt-read",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "description": "Mod: /tldr summarizes the last answer; after big answers Claude ends with a TL;DR picture it picks (drawn with the built-in Visualizer, via picture-this's show-dont-tell). Modes off, on, auto, smart",
   "author": {
     "name": "Daniel Riddell"

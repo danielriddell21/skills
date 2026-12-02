@@ -1,14 +1,16 @@
 # looks-good-to-me
 
-Your auto-approval gate. `/lgtm` pre-approves the questions Claude would otherwise ask you, for **the next turn only**.
+Your auto-approval gate, and the one place you can hand a decision to Claude. Off unless you arm it: `/lgtm` pre-approves the questions Claude would otherwise ask you, for **the next turn only**. Everything else in this repo asks you.
 
-| Variant | Approves |
+| Variant | Hands to Claude |
 |---|---|
-| `/lgtm` (same as `/lgtm safe`) | picks the recommended option on `your-call` questions; low/medium-risk plan items (no commit/push, no deletes) |
-| `/lgtm decide` | recommended options only |
-| `/lgtm plan` | plan items only |
-| `/lgtm push` | safe, plus commit/push plan items |
-| `/lgtm yolo` (or `/lgtm fuck it`) | everything, dangerous commands and sensitive writes included |
+| `/lgtm` (same as `/lgtm safe`) | Claude takes its own recommended option on `your-call` questions for you; low/medium-risk plan items approved (no commit/push, no deletes) |
+| `/lgtm decide` ⚠ | Claude takes its own recommended option on `your-call` questions for you, nothing else |
+| `/lgtm plan` | low/medium-risk plan items approved; every question still comes to you |
+| `/lgtm push` | as safe, plus commit/push plan items |
+| `/lgtm yolo` ⚠ (or `/lgtm fuck it`) | every decision, dangerous commands and sensitive writes included |
+
+⚠ `decide` and `yolo` hand the whole decision to Claude, so they warn first and arm only when you run the same command again.
 
 `/lgtm off` closes it, `/lgtm log` lists what it approved, `/lgtm status` says where it stands. A bare `/lgtm` arms the `defaultVariant` option (safe).
 

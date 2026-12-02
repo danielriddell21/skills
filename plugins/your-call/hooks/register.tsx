@@ -100,7 +100,7 @@ const approvals = atom({ plugin: 'your-call', key: 'approvals' } as const, [])
 const PLAN_PANE = 'your-call-plan'
 const APPROVE = 'mcp__your-call__approve'
 
-const RULE = `When a request is ambiguous, has several viable approaches, or needs the user's preference on a non-trivial choice, do NOT guess: call the \`${TOOL}\` tool (use it instead of the built-in AskUserQuestion, never both). For one simple question send just {question, options: ["A","B"], recommended: "A", why} or {question, yesno: true}; use steps for anything richer. Give 2-6 options with short labels, a one-line detail, and pros/cons when they differ. Use kind "many" for multi-select, "rank" to prioritise, "compare" with criteria (scores 1-5) for tradeoffs; use several steps for a dependent multi-part problem, and showIf ({step, picked?, notPicked?}, naming an earlier step) to ask a step only when an earlier answer calls for it. In compare steps give each criterion an optional weight 0-10 (default 5); the user can change weights live and the result returns the final weights and the leader. The answer returns the user's picks, per-option notes, or {regenerate: guidance} meaning propose different options. Add a \`viz\` (bars, quadrant, tree, flow) to a step only when a picture clarifies a complex tradeoff or structure, never as decoration. Mark the option you would pick with recommended: true and give the step a one-line why. If you polled ask-the-audience, pass its tally as audience: {votes: {optionId: count}}. Set measured: true on a compare step only when its scores are real measurements, not your estimates. The user may also type their own answer (returned as other). Other results: {explain: {step, option, label}, state} means explain that option in a sentence or two, then call this tool again with the same steps plus resume: <the state you got>; {deferred: true, state} means carry on with a safe, reversible default, say what you assumed, and re-ask later; {regenerate, vetoed} means propose new options and never offer a vetoed one again; decisions may carry confidence (low/medium/high) and vetoed. Before doing several things the user has not seen (commands to run, files to change, a push), call \`${APPROVE}\` with items [{label, command?, detail?, risk: low|medium|high, action: read|edit|ship|delete|other}] and do only what comes back in approved. Skip the tools for trivial or clearly-specified work.`
+const RULE = `When a request is ambiguous, has several viable approaches, or needs the user's preference on a non-trivial choice, do NOT guess: call the \`${TOOL}\` tool (use it instead of the built-in AskUserQuestion, never both). For one simple question send just {question, options: ["A","B"], recommended: "A", why} or {question, yesno: true}; use steps for anything richer. Give 2-6 options with short labels, a one-line detail, and pros/cons when they differ. Use kind "many" for multi-select, "rank" to prioritise, "compare" with criteria (scores 1-5) for tradeoffs; use several steps for a dependent multi-part problem, and showIf ({step, picked?, notPicked?}, naming an earlier step) to ask a step only when an earlier answer calls for it. In compare steps give each criterion an optional weight 0-10 (default 5); the user can change weights live and the result returns the final weights and the leader. The answer returns the user's picks, per-option notes, or {regenerate: guidance} meaning propose different options. Add a \`viz\` (bars, quadrant, tree, flow) to a step only when a picture clarifies a complex tradeoff or structure, never as decoration. You may mark the option you would pick with recommended: true and give the step a one-line why: it is shown with a star, never preselected, and the user still chooses. If you polled ask-the-audience, pass its tally as audience: {votes: {optionId: count}}. Set measured: true on a compare step only when its scores are real measurements, not your estimates. The user may also type their own answer (returned as other). Other results: {explain: {step, option, label}, state} means explain that option in a sentence or two, then call this tool again with the same steps plus resume: <the state you got>; {deferred: true, state} or {cancelled: true, timedOut: true} means the user has not decided: do only the work that does not depend on this answer, never pick or assume an answer for them, then stop and say what is waiting on them (re-ask with the state when they are back); {regenerate, vetoed} means propose new options and never offer a vetoed one again; decisions may carry confidence (low/medium/high) and vetoed. Before doing several things the user has not seen (commands to run, files to change, a push), call \`${APPROVE}\` with items [{label, command?, detail?, risk: low|medium|high, action: read|edit|ship|delete|other}] and do only what comes back in approved. Skip the tools for trivial or clearly-specified work.`
 
 const SCHEMA = {
   type: 'object',
@@ -133,7 +133,7 @@ const SCHEMA = {
                 detail: { type: 'string' },
                 pros: { type: 'array', items: { type: 'string' } },
                 cons: { type: 'array', items: { type: 'string' } },
-                recommended: { type: 'boolean', description: 'The option you would pick; it starts selected' },
+                recommended: { type: 'boolean', description: 'The option you would pick; shown with a star and the why, never preselected' },
               },
             },
           },
@@ -199,7 +199,7 @@ const APPROVE_SCHEMA = {
 type Spec = { title?: string; steps?: Step[] }
 type State = Pick<View, 'picks' | 'notes' | 'weights' | 'vetoed' | 'others' | 'confidence'>
 type Outcome =
-  | { decisions: unknown[]; usedDefault?: boolean; autoApproved?: boolean }
+  | { decisions: unknown[]; autoApproved?: boolean }
   | { regenerate: string; vetoed?: Record<string, string[]>; state?: State }
   | { cancelled: true; timedOut?: boolean }
   | { deferred: true; state: State }
@@ -260,7 +260,7 @@ const RULE_LINE = '─'.repeat(40)
 // Toasts show 3 lines of 40 columns (see too-long-didnt-read/hooks/toast.ts).
 export const TOASTS = { idle: 'your-call: still waiting on your answer', unplaced: 'your-call: widen the terminal or reopen to answer' }
 
-/** A fresh view of a spec: nothing resumed, recommended options preselected. */
+/** A fresh view of a spec: nothing resumed; the picks given (an armed /lgtm's) or none. */
 const blankView = (title: string, steps: Step[], picks: Record<string, string[]>): View => ({
   title,
   steps,
@@ -291,7 +291,6 @@ export const register: Register = (on, options) => {
   const autoConfirm = options.autoConfirm !== false
   const remember = options.rememberPicks !== false
   const askConfidence = options.confidence !== false
-  const timeoutPick = options.timeoutPick === true
   const history: Logged[] = []
 
   on('session.start', async ($, e, next) => {
@@ -392,9 +391,8 @@ export const register: Register = (on, options) => {
         idleMs > 0 ? $.clock.after(idleMs, () => $.ui.toast(TOASTS.idle)) : undefined,
         giveUpMs > 0
           ? $.clock.after(giveUpMs, async () => {
-              const cur = await read($, view)
-              const rec = timeoutPick && cur ? recommendedFor(cur.steps) : undefined
-              finish?.(cur && rec ? { decisions: buildDecisions(cur, rec), usedDefault: true } : { cancelled: true, timedOut: true })
+              // No answer is never an answer: Claude is told to wait, not to pick.
+              finish?.({ cancelled: true, timedOut: true })
             })
           : undefined,
       ]
@@ -412,7 +410,7 @@ export const register: Register = (on, options) => {
       await update($, view, () => null)
       await $.ui.close({ id: PANE })
       await remembered(out)
-      if ('decisions' in out && !('usedDefault' in out && out.usedDefault)) {
+      if ('decisions' in out) {
         history.push({ title: v.title, at: await $.clock.now(), steps, decisions: out.decisions, state: stateOf(fin ?? v) })
       }
       return reply(out)

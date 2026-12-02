@@ -59,8 +59,9 @@ For a live subagent panel, use [`savvy-progress`](https://github.com/johnnyvizz/
 | approve | tool | Tick which planned actions may go ahead |
 | /decisions | command | Lists this session's decisions |
 | ask-dont-guess | skill | List assumptions, confirm before acting |
-| phone-a-friend | skill | Second opinion from a fresh subagent |
-| ask-the-audience | skill | Poll 3-5 subagents and tally |
+| phone-a-friend | skill | Devil's advocate pre-mortem: one subagent explains how the leading option failed |
+| ask-the-audience | skill | 3-5 subagents investigate, vote with evidence, and the tally goes to you |
+| fifty-fifty | skill | Subagents rule out options that fail your constraints, with evidence; you choose from the rest |
 
 ### `picture-this`
 

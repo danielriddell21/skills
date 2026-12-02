@@ -7,9 +7,9 @@ const MODES: Mode[] = ['off', 'on', 'auto', 'smart']
 type Engine = Parameters<Hook<'session.start'>>[0]
 
 const SHAPE = `Answer shape:
-**Verdict:** one line, the answer or outcome.
-**Why:** 1-3 bullets, only what the reader needs.
-**Next:** the single best next step (or "none").
+**What happened:** one line, what was found or done.
+**Open questions:** 0-3 bullets, what is still unknown or undecided.
+**Your options:** the choices for the user, or "nothing to decide". Facts and options, never a verdict: the user decides.
 No preamble, no recap of the question, no code dumps (reference file:line instead).`
 
 const SECTION: Partial<Record<Mode, string>> = {
@@ -36,7 +36,7 @@ export const pictureRule = (mode: Mode, hasVisualizer: boolean): string | undefi
   const draw = hasVisualizer
     ? `Draw it with \`${VISUALIZER}\` (call \`mcp__visualize__read_me\` first, once per conversation): one small widget, no offer, no question first.`
     : 'Draw it as text: a compact text diagram or a short markdown table, under a **TL;DR** heading.'
-  return `TL;DR picture: after ${when}, end the answer with a TL;DR picture of it. Pick the picture that fits what the answer says, with the show-dont-tell skill's tables (picture-this): scored options as bars, a plan as a flow, a change as before/after, parts and links as a small graph, otherwise a Verdict / Why / Next tree. Keep it small: at most 8 labels, each under 36 characters. ${draw}`
+  return `TL;DR picture: after ${when}, end the answer with a TL;DR picture of it. Pick the picture that fits what the answer says, with the show-dont-tell skill's tables (picture-this): scored options as bars, a plan as a flow, a change as before/after, parts and links as a small graph, otherwise a What happened / Open questions / Your options tree. Lay out options, never a winner or a verdict: the user decides. Keep it small: at most 8 labels, each under 36 characters. ${draw}`
 }
 
 const status = ($: Engine, mode: Mode) => $.ui.status(mode === 'off' ? undefined : `tldr ${mode}`)
@@ -50,13 +50,13 @@ export const wantSummary = (mode: Mode, answer: string, tools: number): boolean 
 }
 
 const FULL = (text: string) =>
-  `TL;DR of the message below in the shape:\nVerdict: <one line>\nWhy: <1-3 short bullets>\nNext: <one line or none>\nNo preamble.\n\n${text.slice(0, 10000)}`
+  `TL;DR of the message below in the shape:\nWhat happened: <one line>\nOpen questions: <0-3 short bullets>\nYour options: <the user's choices, or nothing to decide>\nNo verdict, no recommendation, no preamble.\n\n${text.slice(0, 10000)}`
 
 // The toast shows three lines of 40 columns, so ask for exactly that instead of cutting a long answer.
 const SHORT = (text: string) =>
-  `Summarize the message below in exactly 3 lines, no labels, no bullets, no quotes:\nline 1: the answer or outcome (at most 32 characters)\nline 2: the main reason (at most 38 characters)\nline 3: the next step, or "nothing to do" (at most 38 characters)\n\n${text.slice(0, 10000)}`
+  `Summarize the message below in exactly 3 lines, no labels, no bullets, no quotes:\nline 1: what happened (at most 32 characters)\nline 2: the main open question, or "nothing open" (at most 38 characters)\nline 3: what is waiting on the user to decide, or "nothing to decide" (at most 38 characters); never a recommendation\n\n${text.slice(0, 10000)}`
 
-/** The toast text: a TL;DR header on line 1 is not worth a line, so the verdict leads and carries the prefix. */
+/** The toast text: a TL;DR header on line 1 is not worth a line, so what happened leads and carries the prefix. */
 export const toastFrom = (summary: string): string => {
   const lines = summary.split('\n').map(l => l.replace(/^[-*•\d.)\s]+/, '').trim()).filter(Boolean)
   if (lines.length === 0) return ''

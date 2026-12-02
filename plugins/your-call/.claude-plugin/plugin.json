@@ -1,7 +1,7 @@
 {
   "name": "your-call",
-  "version": "0.8.0",
-  "description": "Choice UI tool (select, multi, rank, compare matrix, wizard, regenerate), approve-plan tool, plus skills ask-dont-guess, phone-a-friend and ask-the-audience",
+  "version": "0.8.1",
+  "description": "Choice UI tool (select, multi, rank, compare matrix, wizard, regenerate), approve-plan tool, plus skills ask-dont-guess, phone-a-friend, ask-the-audience and fifty-fifty",
   "types": "./types/index.d.ts",
   "author": {
     "name": "Daniel Riddell"
@@ -36,7 +36,7 @@
     "giveUpMinutes": {
       "type": "number",
       "title": "Give up after (minutes)",
-      "description": "Tell Claude there was no answer after this long; 0 waits forever",
+      "description": "Tell Claude there is no answer yet after this long, so it carries on with independent work and waits; 0 waits forever",
       "default": 30
     },
     "confidence": {
@@ -44,12 +44,9 @@
       "title": "Ask how sure you are",
       "description": "Show a low/medium/high row; the answer is returned with your pick",
       "default": true
-    },
-    "timeoutPick": {
-      "type": "boolean",
-      "title": "Use the recommended option on timeout",
-      "description": "If you never answer, pick the recommended option instead of reporting no answer (only when every step has one)",
-      "default": false
     }
-  }
+  },
+  "dependencies": [
+    "who-wants-the-job"
+  ]
 }

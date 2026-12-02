@@ -78,8 +78,11 @@ export const weightedTotals = (step: Step, weights: Record<string, number>): { t
 
 export const OTHER = '__other'
 
-/** Starting picks: recommended options preselected (one/compare: the first; many: all), rank in given order. */
-export const initialPicks = (steps: Step[]): Picks =>
+/** Starting picks: nothing is preselected, so every choice is the user's (rank starts in the given order). */
+export const initialPicks = (steps: Step[]): Picks => Object.fromEntries(steps.map(s => [s.id, s.kind === 'rank' ? s.options.map(o => o.id) : []]))
+
+/** Claude's recommendation per step (one/compare: the first; many: all; rank: the given order). Shown, never preselected. */
+export const recommendedPicks = (steps: Step[]): Picks =>
   Object.fromEntries(
     steps.map(s => {
       if (s.kind === 'rank') return [s.id, s.options.map(o => o.id)]
@@ -159,8 +162,8 @@ export const resumeFrom = (raw: unknown, steps: Step[]): Partial<Pick<View, 'pic
   }
 }
 
-/** The recommended pick per visible step, or undefined when any visible step has none (so a timeout cannot guess). */
+/** The recommended pick per visible step, for an armed /lgtm only; undefined when any visible step has none. */
 export const recommendedFor = (steps: Step[]): Picks | undefined => {
-  const picks = initialPicks(steps)
+  const picks = recommendedPicks(steps)
   return visibleIdx(steps, picks).every(i => steps[i].kind === 'rank' || picks[steps[i].id].length > 0) ? picks : undefined
 }

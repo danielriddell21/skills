@@ -48,11 +48,14 @@
     {
       "name": "your-call",
       "source": "./plugins/your-call",
-      "description": "Choice UI tool (select, multi, rank, compare matrix, wizard, regenerate), approve-plan tool, plus skills ask-dont-guess, phone-a-friend and ask-the-audience",
+      "description": "Choice UI tool (select, multi, rank, compare matrix, wizard, regenerate), approve-plan tool, plus skills ask-dont-guess, phone-a-friend, ask-the-audience and fifty-fifty",
       "tags": [
         "decisions",
         "ui",
         "skills"
+      ],
+      "dependencies": [
+        "who-wants-the-job"
       ]
     },
     {

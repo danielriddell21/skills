@@ -16,7 +16,7 @@ test('card for decisions, from a string or an object with text', () => {
 
 test('card for skip, timeout, regenerate, error', () => {
   expect(cardLines('{"cancelled":true}')).toEqual(['◆ your call: skipped'])
-  expect(cardLines('{"cancelled":true,"timedOut":true}')).toEqual(['◆ your call: no answer, timed out'])
+  expect(cardLines('{"cancelled":true,"timedOut":true}')).toEqual(['◆ your call: no answer yet, waiting on you'])
   expect(cardLines('{"regenerate":"cheaper"}')).toEqual(['◆ your call: none of these fit', '  ↻ cheaper'])
   expect(cardLines('{"error":"steps must be a non-empty array"}')?.[0]).toContain('could not ask')
 })
@@ -31,8 +31,8 @@ test('card for new outcomes and extras', () => {
   expect(cardLines('{"deferred":true,"state":{}}')).toEqual(['◆ your call: decide later'])
   expect(cardLines('{"explain":{"step":"c","option":"r","label":"Redis"},"state":{}}')).toEqual(['◆ your call: asked about "Redis"'])
   expect(cardLines('{"regenerate":"x","vetoed":{"c":["a","b"]}}')?.[1]).toContain('rejected: a, b')
-  const d = cardLines(JSON.stringify({ usedDefault: true, decisions: [{ question: 'Q?', labels: ['A'], confidence: 'high', vetoed: ['b'], notes: {} }] }))
-  expect(d).toEqual(['◆ your call (no answer: recommended option used)', '  Q?  →  A  (high confidence; vetoed 1)'])
+  const d = cardLines(JSON.stringify({ decisions: [{ question: 'Q?', labels: ['A'], confidence: 'high', vetoed: ['b'], notes: {} }] }))
+  expect(d).toEqual(['◆ your call', '  Q?  →  A  (high confidence; vetoed 1)'])
 })
 
 // Same rule as the engine's toast box: word wrap at 40 columns, at most 3 lines.

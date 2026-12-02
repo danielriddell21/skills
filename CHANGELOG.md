@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.8.1
+
+Claude informs, you decide: the places where Claude picked for you are gone or opt-in.
+
+- `your-call`: recommended options are shown with ★ and the why but never preselected; you always pick. `timeoutPick` is removed: with no answer after `giveUpMinutes`, Claude does only the work that doesn't depend on the answer, then waits. A deferred decision no longer means "carry on with a safe default": Claude never assumes an answer.
+- `ask-dont-guess` follows the same rule: a recommendation is shown, never preselected.
+- `ask-the-audience` is now research, not just a poll: each voter (`scout`, `spy`, `sniper`) investigates read-only, then votes with evidence (`file:line`, doc link, command output); votes without evidence count as unbacked. The tally and its evidence always go to you through `your-call`, however one-sided the vote; it no longer reports a winner.
+- `phone-a-friend` is now a devil's advocate: one fresh subagent (`sniper` or `spy`) argues against the leading option as a pre-mortem ("six months on, it failed: why?"), returning the failure story, evidence, when the lead breaks, the early warning to watch and which alternative wins then. Its case goes to you next to the option; nothing is preselected.
+- `looks-good-to-me`: still off unless you arm it, and each variant now says what it hands to Claude. `/lgtm decide` and `/lgtm yolo` warn first and arm only when you run the same command again.
+- `too-long-didnt-read`: the answer shape and the TL;DR are What happened / Open questions / Your options instead of Verdict / Why / Next; options, never a verdict.
+- New `fifty-fifty` skill in `your-call` (a Millionaire lifeline, like `phone-a-friend` and `ask-the-audience`): `scout` and `spy` subagents check each option against your stated constraints; only options a fact rules out are set aside, shown with the evidence, and you choose from the rest (and can bring one back). It narrows, never chooses. `your-call` now depends on `who-wants-the-job` for those agents.
+- `picture-this/docs/mockups.html`: the TL;DR and ask-the-audience examples follow the new rules.
+- `picture-this`, `too-long-didnt-read`, `your-call` and `looks-good-to-me` are now 0.8.1; the other plugins are unchanged.
+
 ## 0.8.0
 
 - `picture-this` is now a skill only: `show-dont-tell` draws the picked picture with Claude Code's built-in Visualizer (`mcp__visualize__show_widget`) in the thread, falls back to Mermaid in the side panel, then to text. The mod is gone: ```ui blocks, the `mcp__picture-this__show` tool, its layout and SVG drawing, and the theme and skins colour tables. The three modes (static, before/after, guided) and the gate are unchanged. In the terminal and VS Code, pictures are now text.

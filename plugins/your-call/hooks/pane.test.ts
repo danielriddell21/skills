@@ -270,13 +270,14 @@ const rec = {
   }],
 }
 
-test('recommended: preselected, starred, with the why; Next accepts it', { options: { autoConfirm: false } }, async ($, on) => {
+test('recommended: starred with the why, never preselected; the user picks', { options: { autoConfirm: false } }, async ($, on) => {
   const { call, m } = await open($, on, rec, 'rc1')
   expect(await m.find({ text: /★ recommended/ } as never)).toBeTruthy()
   expect(await m.find({ text: /cheapest to run/ } as never)).toBeTruthy()
-  expect(await m.find({ text: /Pick an option/ } as never)).toBeUndefined()
+  expect(await m.find({ text: /Pick an option/ } as never)).toBeTruthy()
+  await m.press({ key: 'p-redis' } as never)
   await m.press({ key: 'next' } as never)
-  expect(JSON.parse((await call).result).decisions[0].picks).toEqual(['mem'])
+  expect(JSON.parse((await call).result).decisions[0].picks).toEqual(['redis'])
 })
 
 test('type your own answer (single step confirms with other text)', async ($, on) => {

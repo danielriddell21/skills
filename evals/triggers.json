@@ -46,7 +46,8 @@
     "phone-a-friend": {
       "should": [
         "get a second opinion on this migration plan",
-        "phone a friend: monolith or microservices?"
+        "phone a friend: monolith or microservices?",
+        "play devil's advocate on going with Kafka"
       ],
       "should_not": [
         "rename this variable",
@@ -56,11 +57,22 @@
     "ask-the-audience": {
       "should": [
         "ask the audience: Redis, Memcached or in-memory?",
-        "poll a few agents on which approach is safest"
+        "poll a few agents on which approach is safest",
+        "research these three auth libraries before we pick one"
       ],
       "should_not": [
         "fix this typo",
         "run the tests"
+      ]
+    },
+    "fifty-fifty": {
+      "should": [
+        "narrow these 6 queue options down to the ones that work with our stack",
+        "fifty-fifty: which of these ORMs even support Postgres 14 and Node 18?"
+      ],
+      "should_not": [
+        "fix this typo",
+        "Redis or Memcached?"
       ]
     }
   }

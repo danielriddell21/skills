@@ -77,16 +77,17 @@ test('a tie has no leader', () => {
   expect(weightedTotals(tie, {}).leader).toBeNull()
 })
 
-import { OTHER, initialPicks, lastKey } from './flow'
+import { OTHER, initialPicks, lastKey, recommendedPicks } from './flow'
 
-test('initialPicks preselects recommended, rank keeps order', () => {
+test('initialPicks preselects nothing (rank keeps order); recommendedPicks names Claude\'s pick', () => {
   const st = [
     { id: 'a', question: 'q', kind: 'one', options: [{ id: 'x', label: 'x' }, { id: 'y', label: 'y', recommended: true }] },
     { id: 'b', question: 'q', kind: 'many', options: [{ id: 'x', label: 'x', recommended: true }, { id: 'y', label: 'y', recommended: true }] },
     { id: 'c', question: 'q', kind: 'rank', options: [{ id: 'p', label: 'p' }, { id: 'q', label: 'q' }] },
     { id: 'd', question: 'q', kind: 'one', options: [{ id: 'x', label: 'x' }, { id: 'y', label: 'y' }] },
   ] as never as Parameters<typeof initialPicks>[0]
-  expect(initialPicks(st)).toEqual({ a: ['y'], b: ['x', 'y'], c: ['p', 'q'], d: [] })
+  expect(initialPicks(st)).toEqual({ a: [], b: [], c: ['p', 'q'], d: [] })
+  expect(recommendedPicks(st)).toEqual({ a: ['y'], b: ['x', 'y'], c: ['p', 'q'], d: [] })
   expect(OTHER).toBe('__other')
   expect(lastKey('Which cache?  (prod)')).toBe('which cache prod')
 })

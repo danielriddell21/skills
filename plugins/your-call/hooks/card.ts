@@ -26,7 +26,7 @@ const count = (v: unknown): number => (Array.isArray(v) ? v.length : 0)
 
 const errorCard: Card = o => (typeof o.error === 'string' ? [`◆ your call: could not ask (${o.error})`] : undefined)
 
-const cancelledCard: Card = o => (o.cancelled ? [o.timedOut ? '◆ your call: no answer, timed out' : '◆ your call: skipped'] : undefined)
+const cancelledCard: Card = o => (o.cancelled ? [o.timedOut ? '◆ your call: no answer yet, waiting on you' : '◆ your call: skipped'] : undefined)
 
 const planCard: Card = o => {
   if (!Array.isArray(o.approved)) return undefined
@@ -58,8 +58,7 @@ const decisionLine = (d: Decision): string => {
 
 const decisionsCard: Card = o => {
   if (!Array.isArray(o.decisions)) return undefined
-  const head = o.usedDefault ? '◆ your call (no answer: recommended option used)' : '◆ your call'
-  return [head, ...(o.decisions as Decision[]).map(decisionLine)]
+  return ['◆ your call', ...(o.decisions as Decision[]).map(decisionLine)]
 }
 
 const CARDS: Card[] = [errorCard, cancelledCard, planCard, deferredCard, explainCard, regenerateCard, decisionsCard]

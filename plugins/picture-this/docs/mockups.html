@@ -319,10 +319,15 @@ Cart ⇄ Queue (retry)</pre></div>
   },
   {
     id: 'radar', title: 'Weighing options', plugin: 'show-dont-tell', route: 'options · radar',
-    why: '3 options on 5 criteria. A radar is offered first; a markdown table is the plain alternative.',
-    desktop: () => user('Postgres vs Mongo vs DynamoDB for the orders service?') + `<div class="claude"><p>Postgres leads for this shape of data: orders are relational and the team already runs it. DynamoDB only wins on scale you don't have yet.</p>${tool('Orders store')}
-      ${widget('Orders store options', radar(['Fits the data', 'Ease to run', 'Scale', 'Cost', 'Team knows it'], { Postgres: [5, 4, 3, 4, 5], MongoDB: [3, 3, 4, 3, 2], DynamoDB: [2, 5, 5, 3, 1] }, 5), 'Scores are my estimates (1 to 5). Hover a shape for its scores.')}</div>`,
-    terminal: () => term(you('Postgres vs Mongo vs DynamoDB for the orders service?') + bullet('Postgres leads for this shape of data: orders are relational and the\n  team already runs it.\n\n  | Criterion      | Postgres | MongoDB | DynamoDB |\n  |----------------|----------|---------|----------|\n  | Fits the data  | 5        | 3       | 2        |\n  | Ease to run    | 4        | 3       | 5        |\n  | Scale          | 3        | 4       | 5        |\n  | Cost           | 4        | 3       | 3        |\n  | Team knows it  | 5        | 2       | 1        |\n  <span class="t-dim">scores are my estimates</span>')),
+    why: '3 options on 5 criteria. A radar is offered first, a markdown table is the plain alternative, and a picture of options always ends in a your-call question with the same options and scores.',
+    desktop: () => user('Postgres vs Mongo vs DynamoDB for the orders service?') + `<div class="claude"><p>Postgres fits the relational shape of orders and the team already runs it; DynamoDB scales furthest but nobody here knows it.</p>${tool('Orders store')}
+      ${widget('Orders store options', radar(['Fits the data', 'Ease to run', 'Scale', 'Cost', 'Team knows it'], { Postgres: [5, 4, 3, 4, 5], MongoDB: [3, 3, 4, 3, 2], DynamoDB: [2, 5, 5, 3, 1] }, 5), 'Scores are my estimates (1 to 5). Hover a shape for its scores.')}
+      <div class="ask"><div class="q">your-call · Which store for the orders service?</div><div class="opts">
+        <div class="opt"><b>Postgres ★ recommended</b><pre>fits the data 5 · team knows it 5</pre></div>
+        <div class="opt"><b>MongoDB</b><pre>scale 4 · team knows it 2</pre></div>
+        <div class="opt"><b>DynamoDB</b><pre>ease to run 5 · scale 5 · team knows it 1</pre></div>
+      </div><div class="note" style="font-size:12.5px;color:var(--muted)">The same options and scores as the radar. Nothing is preselected.</div></div></div>`,
+    terminal: () => term(you('Postgres vs Mongo vs DynamoDB for the orders service?') + bullet('Postgres fits the relational shape of orders and the team already\n  runs it; DynamoDB scales furthest but nobody here knows it.\n\n  | Criterion      | Postgres | MongoDB | DynamoDB |\n  |----------------|----------|---------|----------|\n  | Fits the data  | 5        | 3       | 2        |\n  | Ease to run    | 4        | 3       | 5        |\n  | Scale          | 3        | 4       | 5        |\n  | Cost           | 4        | 3       | 3        |\n  | Team knows it  | 5        | 2       | 1        |\n  <span class="t-dim">scores are my estimates</span>\n\n<span class="t-dim">  your-call ─ Which store for the orders service?</span>\n  ❯ 1. Postgres  ★ recommended\n    2. MongoDB\n    3. DynamoDB')),
   },
   {
     id: 'tldr', title: 'TL;DR after a big answer', plugin: 'too-long-didnt-read', route: 'Claude picks the shape',

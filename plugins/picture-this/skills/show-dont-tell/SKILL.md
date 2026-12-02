@@ -59,7 +59,15 @@ Use the first route that works:
 
 Matrices are always a plain markdown table: every surface draws it natively, and it copies cleanly.
 
-## 4. Rules
+## 4. A picture of options ends in a question
+When the picture weighs options (before/after panels for Option A and B, a radar, a scatter with quadrants, a tour across the options), it is there to set up a decision, so don't stop at the picture: ask.
+
+- Ask with `your-call` (`mcp__your-call__ask`) right after the picture, or AskUserQuestion without it: the same options, with the same names as in the picture, each carrying what the picture showed (its scores, what it changes, its hot parts).
+- A compare step uses the same criteria and scores as the radar or table; mark them as estimates unless they were measured.
+- You may mark one option `recommended` with its why. Nothing is preselected and the picture crowns nothing: no winner's colour, no "best" label.
+- A picture that only explains how something works (one idea, not options) needs no question.
+
+## 5. Rules
 - The text answer must stand without the picture; the picture shows the shape, the text says what it means.
 - Same names in the picture as in the text; short labels; one idea per picture.
 - Mark only the 1–3 places the complexity lives, and say why in a hover note. Shade by a measure only from real data (git log, coverage, metrics), and name the measure in a legend.
@@ -68,4 +76,4 @@ Matrices are always a plain markdown table: every surface draws it natively, and
 - Say when it is your reading or an estimate ("my reading of the code", "scores are my estimates"); never invent data.
 - Built from code you read: name what you left out ("tests and config not shown").
 
-Pairs with: `your-call` (a decision with pros, cons or ranking), `ask-the-audience` (its vote tally), `too-long-didnt-read` (its TL;DR picture after big answers: drawn small, no offer).
+Pairs with: `your-call` (the question a picture of options ends in), `ask-the-audience` (its vote tally), `too-long-didnt-read` (its TL;DR picture after big answers: drawn small, no offer).

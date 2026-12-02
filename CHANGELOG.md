@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.8.2
+
+The two jobs now meet: a picture of options ends in a question, decisions get pictures, and the repo is organised around See it and Your call.
+
+- `picture-this`: `show-dont-tell` has a new step: a picture of options (before/after, radar, scatter, a tour across options) ends in a `your-call` question with the same options, names and scores. Nothing is preselected and the picture crowns no winner. A picture that only explains how something works needs no question.
+- `your-call`: when the Visualizer is offered, a step's chart (`viz`, or a compare of 3+ options) is also drawn in the thread with `show_widget`, the same options and scores, nothing crowned; the pane keeps its text chart for the terminal.
+- `your-call`: `/decisions` is now `/decide`. `/decide picture` puts a request in the prompt box to draw the session's decisions as one picture (question, your pick, Claude's recommendation if it differed, what it changed): a record, not an offer.
+- `matchmaker` splits into two halves you can switch separately: `skillHints` (the glue: points Claude at `show-dont-tell`, `ask-dont-guess` and the lifelines) and `agentHints` (misc: which agent fits). The second-opinion hint now names all three lifelines.
+- README and marketplace are grouped into See it, Your call, Glue and Misc (plugin names unchanged), with the path every decision follows; each plugin carries its group as its first tag.
+- `docs/mockups.html`: the options example ends in a your-call question.
+- `picture-this`, `your-call` and `matchmaker` are now 0.8.2; the other plugins are unchanged.
+
 ## 0.8.1
 
 Claude informs, you decide: the places where Claude picked for you are gone or opt-in.

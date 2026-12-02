@@ -1,7 +1,7 @@
 {
   "name": "matchmaker",
-  "version": "0.7.0",
-  "description": "Mod: classifies each prompt (cheap model) and tells Claude which agent/model fits; band with off switch",
+  "version": "0.8.2",
+  "description": "Mod: classifies each prompt (cheap model) and adds a hint. Two halves you can switch separately: skill hints point Claude at show-dont-tell, ask-dont-guess and the lifelines (glue for See it and Your call); agent hints say which agent fits (misc). Band with off switch",
   "types": "./types/index.d.ts",
   "author": {
     "name": "Daniel Riddell"
@@ -26,6 +26,18 @@
       "title": "Minimum prompt length",
       "description": "Prompts shorter than this are not classified",
       "default": 40
+    },
+    "skillHints": {
+      "type": "boolean",
+      "title": "Skill hints",
+      "description": "Point Claude at show-dont-tell, ask-dont-guess and the lifelines (fifty-fifty, ask-the-audience, phone-a-friend) when a prompt calls for them",
+      "default": true
+    },
+    "agentHints": {
+      "type": "boolean",
+      "title": "Agent hints",
+      "description": "Say which agent (scout, engineer, spy, sniper) or inline fits the prompt",
+      "default": true
     }
   }
 }

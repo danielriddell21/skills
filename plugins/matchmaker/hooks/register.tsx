@@ -27,8 +27,15 @@ export const HINT: Record<string, string> = {
   'compare-or-explain-flow':
     'Route: comparison or structure. If the show-dont-tell skill is available, follow it: judge whether this is complex enough for a picture; if so, say why in one line, offer picture options, and draw only the one the user picks.',
   'second-opinion':
-    'Route: the user wants a second opinion. If the phone-a-friend or ask-the-audience skill is available, follow it.',
+    'Route: the user wants options checked, researched or challenged before deciding. If the your-call lifelines are available, follow the one that fits: fifty-fifty (rule out options that fail a constraint), ask-the-audience (research and vote with evidence), phone-a-friend (a devil\'s advocate pre-mortem against the leading option). The user decides.',
 }
+
+/** The glue half: labels whose hint points Claude at a skill that shows a picture or hands a decision to the user. */
+export const SKILL_LABELS = ['destructive-or-ambiguous', 'compare-or-explain-flow', 'second-opinion'] as const
+
+/** Whether a label's hint is sent, given the two halves' switches (agent routing is the misc half). */
+export const hintOn = (label: string, skillHints: boolean, agentHints: boolean): boolean =>
+  (SKILL_LABELS as readonly string[]).includes(label) ? skillHints : agentHints
 
 /** Who the hint sends the work to, for the chip. */
 export const AGENT: Record<string, string> = {
@@ -39,7 +46,7 @@ export const AGENT: Record<string, string> = {
   trivial: 'inline',
   'destructive-or-ambiguous': 'ask first',
   'compare-or-explain-flow': 'picture it',
-  'second-opinion': 'second opinion',
+  'second-opinion': 'lifeline',
 }
 
 export const chipText = (label: string): string => `✦ ${label} → ${AGENT[label] ?? label}`
@@ -51,6 +58,8 @@ export const shouldClassify = (text: string, hasOrigin: boolean, isOffNow: boole
 
 export const register: Register = (on, options) => {
   const minChars = typeof options.minChars === 'number' ? options.minChars : 40
+  const skillHints = options.skillHints !== false
+  const agentHints = options.agentHints !== false
 
   on('session.start', async ($, e, next) => {
     const saved = await $.store.get('isOff')
@@ -65,7 +74,7 @@ export const register: Register = (on, options) => {
 
     const label = await $.model.classify(t, LABELS).catch(() => undefined)
 
-    if (!label) return next(e)
+    if (!label || !hintOn(label, skillHints, agentHints)) return next(e)
 
     await update($, route, () => label)
     $.ui.status(`✦ ${label}`)

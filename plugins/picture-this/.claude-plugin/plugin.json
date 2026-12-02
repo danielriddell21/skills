@@ -1,6 +1,6 @@
 {
   "name": "picture-this",
-  "version": "0.8.1",
+  "version": "0.8.2",
   "description": "Skill: visualise complexity. Claude judges whether something is complex enough for a picture, offers options, and draws the one you pick with Claude Code's built-in Visualizer (show_widget) in the thread; side panel (Mermaid) or text where that isn't available",
   "author": {
     "name": "Daniel Riddell"

@@ -49,3 +49,14 @@ test('short prompts and slash commands get no hint', async ($, on) => {
   await $.prompt.submit({ text: 'fix typo' } as never)
   expect(ctx).toBeUndefined()
 })
+
+import { SKILL_LABELS, hintOn } from './register'
+
+test('two halves: skill hints and agent hints switch separately', () => {
+  for (const l of SKILL_LABELS) {
+    expect(hintOn(l, true, false)).toBe(true)
+    expect(hintOn(l, false, true)).toBe(false)
+  }
+  expect(hintOn('search', false, true)).toBe(true)
+  expect(hintOn('search', true, false)).toBe(false)
+})

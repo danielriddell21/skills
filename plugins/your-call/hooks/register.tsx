@@ -100,6 +100,14 @@ const approvals = atom({ plugin: 'your-call', key: 'approvals' } as const, [])
 const PLAN_PANE = 'your-call-plan'
 const APPROVE = 'mcp__your-call__approve'
 
+export const VISUALIZER = 'mcp__visualize__show_widget'
+/** Added to the rule when the request offers the Visualizer: the decision's chart is drawn in the thread too. */
+export const VIZ_RULE = `When a your-call step carries a viz (or a compare step weighs 3+ options), also draw that chart with \`${VISUALIZER}\` in your reply right before calling the tool: the same options, names and scores as the step, nothing preselected or crowned. The pane keeps its own text chart for surfaces without the Visualizer.`
+
+/** What /decide picture puts in the prompt box: the session's decisions as data for one picture. */
+export const pictureRequest = (items: { title: string; decisions: unknown[] }[]): string =>
+  `Draw this session's decisions as one picture, following the show-dont-tell skill (Visualizer where offered, else a text timeline): one row per decision in order, the question, what I chose, Claude's recommendation if it differed, and what it changed. It is a record, not an offer: no options to pick. Data: ${JSON.stringify(items.map((h, i) => ({ n: i + 1, title: h.title, decisions: h.decisions })))}`
+
 const RULE = `When a request is ambiguous, has several viable approaches, or needs the user's preference on a non-trivial choice, do NOT guess: call the \`${TOOL}\` tool (use it instead of the built-in AskUserQuestion, never both). For one simple question send just {question, options: ["A","B"], recommended: "A", why} or {question, yesno: true}; use steps for anything richer. Give 2-6 options with short labels, a one-line detail, and pros/cons when they differ. Use kind "many" for multi-select, "rank" to prioritise, "compare" with criteria (scores 1-5) for tradeoffs; use several steps for a dependent multi-part problem, and showIf ({step, picked?, notPicked?}, naming an earlier step) to ask a step only when an earlier answer calls for it. In compare steps give each criterion an optional weight 0-10 (default 5); the user can change weights live and the result returns the final weights and the leader. The answer returns the user's picks, per-option notes, or {regenerate: guidance} meaning propose different options. Add a \`viz\` (bars, quadrant, tree, flow) to a step only when a picture clarifies a complex tradeoff or structure, never as decoration. You may mark the option you would pick with recommended: true and give the step a one-line why: it is shown with a star, never preselected, and the user still chooses. If you polled ask-the-audience, pass its tally as audience: {votes: {optionId: count}}. Set measured: true on a compare step only when its scores are real measurements, not your estimates. The user may also type their own answer (returned as other). Other results: {explain: {step, option, label}, state} means explain that option in a sentence or two, then call this tool again with the same steps plus resume: <the state you got>; {deferred: true, state} or {cancelled: true, timedOut: true} means the user has not decided: do only the work that does not depend on this answer, never pick or assume an answer for them, then stop and say what is waiting on them (re-ask with the state when they are back); {regenerate, vetoed} means propose new options and never offer a vetoed one again; decisions may carry confidence (low/medium/high) and vetoed. Before doing several things the user has not seen (commands to run, files to change, a push), call \`${APPROVE}\` with items [{label, command?, detail?, risk: low|medium|high, action: read|edit|ship|delete|other}] and do only what comes back in approved. Skip the tools for trivial or clearly-specified work.`
 
 const SCHEMA = {
@@ -306,11 +314,11 @@ export const register: Register = (on, options) => {
         'Show the user a list of things you are about to do (commands, file changes, a push) and let them approve some or all. Blocks until answered; do only what comes back in approved.',
       inputSchema: APPROVE_SCHEMA,
     })
-    await $.command.register({ name: 'decisions', description: 'List this session\'s decisions; /decisions <n> reopens one' })
+    await $.command.register({ name: 'decide', description: 'List this session\'s decisions; /decide <n> reopens one; /decide picture draws them all' })
     return next(e)
   })
 
-  on('command.run', { command: 'decisions' }, async ($, e) => {
+  on('command.run', { command: 'decide' }, async ($, e) => {
     const arg = e.args.trim()
     if (history.length === 0) return { text: 'No decisions yet this session.' }
     if (!arg) {
@@ -323,8 +331,12 @@ export const register: Register = (on, options) => {
           .join('\n'),
       }
     }
+    if (arg === 'picture' || arg === 'draw') {
+      await $.prompt.fill({ text: pictureRequest(history) })
+      return { text: `A picture of ${history.length} decision${history.length === 1 ? '' : 's'} is in the prompt box: press Enter to draw it.` }
+    }
     const h = history[Number(arg) - 1]
-    if (!h) return { text: `No decision ${arg}. Use /decisions to list them.` }
+    if (!h) return { text: `No decision ${arg}. Use /decide to list them.` }
     await $.prompt.fill({
       text: `Reopen my earlier decision "${h.title}": call ${TOOL} again with these steps and resume state so I can change my answers.\nsteps: ${JSON.stringify(h.steps)}\nresume: ${JSON.stringify(h.state)}`,
     })
@@ -333,7 +345,8 @@ export const register: Register = (on, options) => {
 
   on('prompt.compose', async ($, e, next) => {
     const r = await next(e)
-    return { sections: [...r.sections, { id: 'your-call:rule', text: RULE, scope: 'session' as const }] }
+    const text = e.tools.includes(VISUALIZER) ? `${RULE} ${VIZ_RULE}` : RULE
+    return { sections: [...r.sections, { id: 'your-call:rule', text, scope: 'session' as const }] }
   })
 
   // The tool only asks the user a question, so it needs no extra permission prompt on top of its own pane.

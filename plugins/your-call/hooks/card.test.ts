@@ -59,3 +59,13 @@ test('card for plan approvals', () => {
   expect(cardLines('{"approved":["a","b","c"],"rejected":["d"]}')).toEqual(['◆ plan: approved 3, skipped 1'])
   expect(cardLines('{"approved":["a"],"rejected":[],"autoApproved":["a"],"note":"go slow"}')).toEqual(['◆ plan: approved 1, skipped 0, 1 auto (lgtm)  (go slow)'])
 })
+
+import { VIZ_RULE, VISUALIZER, pictureRequest } from './register'
+
+test('Visualizer rule and the /decide picture request', () => {
+  expect(VIZ_RULE).toContain(VISUALIZER)
+  expect(VIZ_RULE).toContain('nothing preselected')
+  const r = pictureRequest([{ title: 'Cache', decisions: [{ question: 'Which?', labels: ['Redis'] }] }])
+  expect(r).toContain('a record, not an offer')
+  expect(r).toContain('"n":1')
+})

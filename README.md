@@ -1,6 +1,6 @@
 # danielriddell21-skills
 
-Claude Code plugins for context hygiene, cheap model use, better decisions and TL;DRs.
+Claude Code plugins for two jobs: **see it** (show complexity as a picture) and **your call** (hand every decision to you). Claude informs; you decide. It may choose how to draw something or which agent does the work, but never a choice about your work, code or risk, unless you opt in with `/lgtm`.
 
 ```
 /plugin marketplace add danielriddell21/skills
@@ -8,6 +8,72 @@ Claude Code plugins for context hygiene, cheap model use, better decisions and T
 ```
 
 *Mods* hot-reload; Claude Code asks once per session to enable them.
+
+Every path ends with you deciding:
+
+```
+your prompt ─▶ discover ─▶ see it ─▶ your call ─▶ you decide ─▶ Claude acts
+               lifelines   pictures   a question   ◆            only what you approved
+```
+
+Steps that aren't needed are skipped (a simple fix goes straight to acting), but no step chooses for you.
+
+## See it
+
+### `picture-this`
+
+*Visualise complexity: a picture only when it earns one, and only after you pick it*
+
+| Part | Type | What it does |
+|---|---|---|
+| show-dont-tell | skill | Judges complexity, says why, offers picture options (AskUserQuestion with previews), then draws the one picked: static, before/after or guided |
+| Visualizer | built-in | Claude Code's own `show_widget` draws it in the thread |
+| side panel / text | fallback | Mermaid in the side panel where there is no Visualizer; text in the terminal |
+
+### `too-long-didnt-read`
+
+*mod* — `/tldr` summary; big answers end with a small TL;DR picture (What happened / Open questions / Your options, never a verdict), drawn via `picture-this` (a dependency); modes off, on, auto, smart
+
+## Your call
+
+### `your-call`
+
+*Decisions Claude asks you to make*
+
+| Part | Type | What it does |
+|---|---|---|
+| ask | tool | Choice UI: select, rank, compare, wizard |
+| approve | tool | Tick which planned actions may go ahead |
+| /decide | command | Lists this session's decisions, reopens one, or draws them all as one picture |
+| ask-dont-guess | skill | List assumptions, confirm before acting |
+| phone-a-friend | skill | Devil's advocate pre-mortem: one subagent explains how the leading option failed |
+| ask-the-audience | skill | 3-5 subagents investigate, vote with evidence, and the tally goes to you |
+| fifty-fifty | skill | Subagents rule out options that fail your constraints, with evidence; you choose from the rest |
+
+The three lifelines run in order before a decision: `fifty-fifty` rules out what fails a constraint, `ask-the-audience` researches and votes on the rest, `phone-a-friend` argues against the leader. Each ends in a question to you.
+
+### `are-you-sure-bro`
+
+*mod* — Asks before dangerous commands and writes
+
+### `looks-good-to-me`
+
+*The one place you hand a decision to Claude, opt-in*
+
+| Part | Type | What it does |
+|---|---|---|
+| /lgtm | command | Off unless armed; for one turn, hands Claude what the variant says (safe, decide, plan, push, yolo; decide and yolo warn first) |
+| lgtm | skill | Your "lgtm" approves what was just shown |
+
+## Glue
+
+### `matchmaker`
+
+*mod* — Tags each prompt and adds a hint. Two halves, switched separately: **skill hints** point Claude at `show-dont-tell`, `ask-dont-guess` and the lifelines (the glue that makes those trigger on implicit requests); **agent hints** say which agent fits (misc)
+
+## Misc
+
+Context, cost and turn reports: useful, but outside the two jobs.
 
 ### `do-you-need-all-that`
 
@@ -41,54 +107,9 @@ Claude Code plugins for context hygiene, cheap model use, better decisions and T
 
 For a live subagent panel, use [`savvy-progress`](https://github.com/johnnyvizz/claude-kit/tree/main/plugins/savvy-progress) with `autoOpen: any`.
 
-### `matchmaker`
-
-*mod* — Tags each prompt, hints the agent or skill
-
 ### `stop-you-violated-the-law`
 
 *mod* — Toast when opus does a light job
-
-### `your-call`
-
-*Decisions Claude asks you to make*
-
-| Part | Type | What it does |
-|---|---|---|
-| ask | tool | Choice UI: select, rank, compare, wizard |
-| approve | tool | Tick which planned actions may go ahead |
-| /decisions | command | Lists this session's decisions |
-| ask-dont-guess | skill | List assumptions, confirm before acting |
-| phone-a-friend | skill | Devil's advocate pre-mortem: one subagent explains how the leading option failed |
-| ask-the-audience | skill | 3-5 subagents investigate, vote with evidence, and the tally goes to you |
-| fifty-fifty | skill | Subagents rule out options that fail your constraints, with evidence; you choose from the rest |
-
-### `picture-this`
-
-*Visualise complexity: a picture only when it earns one, and only after you pick it*
-
-| Part | Type | What it does |
-|---|---|---|
-| show-dont-tell | skill | Judges complexity, says why, offers picture options (AskUserQuestion with previews), then draws the one picked: static, before/after or guided |
-| Visualizer | built-in | Claude Code's own `show_widget` draws it in the thread |
-| side panel / text | fallback | Mermaid in the side panel where there is no Visualizer; text in the terminal |
-
-### `looks-good-to-me`
-
-*Your auto-approval gate*
-
-| Part | Type | What it does |
-|---|---|---|
-| /lgtm | command | Pre-approve for one turn: safe, decide, plan, push, yolo |
-| lgtm | skill | Your "lgtm" approves what was just shown |
-
-### `are-you-sure-bro`
-
-*mod* — Asks before dangerous commands and writes
-
-### `too-long-didnt-read`
-
-*mod* — `/tldr` summary; big answers end with a TL;DR picture Claude picks, drawn via `picture-this` (a dependency) with the built-in Visualizer; modes off, on, auto, smart
 
 ### `tell-me-the-damage`
 

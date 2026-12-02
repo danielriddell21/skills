@@ -4,17 +4,97 @@
     "name": "Daniel Riddell"
   },
   "metadata": {
-    "description": "Context hygiene, efficient model use, plugin dev tooling"
+    "description": "Two jobs: see it (pictures of complexity) and your call (every decision handed to you), plus misc context and cost tools"
   },
   "plugins": [
+    {
+      "name": "picture-this",
+      "source": "./plugins/picture-this",
+      "description": "Skill show-dont-tell: visualise complexity. Judges whether something is complex enough for a picture, offers options, and draws the one you pick with Claude Code's built-in Visualizer in the thread; side panel (Mermaid) or text where it isn't available",
+      "tags": [
+        "see-it",
+        "diagrams",
+        "skills"
+      ]
+    },
+    {
+      "name": "too-long-didnt-read",
+      "source": "./plugins/too-long-didnt-read",
+      "description": "Mod: /tldr summarizes the last answer; after big answers Claude ends with a TL;DR picture it picks, drawn by picture-this's show-dont-tell with the built-in Visualizer",
+      "tags": [
+        "see-it",
+        "summary",
+        "mod"
+      ],
+      "dependencies": [
+        "picture-this"
+      ]
+    },
+    {
+      "name": "your-call",
+      "source": "./plugins/your-call",
+      "description": "Choice UI tool (select, multi, rank, compare matrix, wizard, regenerate), approve-plan tool, plus skills ask-dont-guess, phone-a-friend, ask-the-audience and fifty-fifty",
+      "tags": [
+        "your-call",
+        "decisions",
+        "ui",
+        "skills"
+      ],
+      "dependencies": [
+        "who-wants-the-job"
+      ]
+    },
+    {
+      "name": "are-you-sure-bro",
+      "source": "./plugins/are-you-sure-bro",
+      "description": "Mod: confirms only dangerous Bash commands (data loss, irreversible) and writes to sensitive files; optional strictness and noisy-output cap",
+      "tags": [
+        "your-call",
+        "safety",
+        "mod"
+      ]
+    },
+    {
+      "name": "looks-good-to-me",
+      "source": "./plugins/looks-good-to-me",
+      "description": "Mod + skill: /lgtm, the opt-in gate for handing decisions to Claude for one turn (safe, decide, plan, push, yolo; decide and yolo warn first). Hooks into your-call and are-you-sure-bro; every auto-approval is logged",
+      "tags": [
+        "your-call",
+        "approval",
+        "gate",
+        "mod"
+      ]
+    },
+    {
+      "name": "matchmaker",
+      "source": "./plugins/matchmaker",
+      "description": "Mod: classifies each prompt and adds a hint. Skill hints (glue) point Claude at show-dont-tell, ask-dont-guess and the lifelines; agent hints (misc) say which agent fits. Each half switches separately",
+      "tags": [
+        "glue",
+        "models",
+        "routing",
+        "mod"
+      ]
+    },
     {
       "name": "do-you-need-all-that",
       "source": "./plugins/do-you-need-all-that",
       "description": "Big-read guard, compaction snapshots, context audit",
       "tags": [
+        "misc",
         "context",
         "compaction",
         "claude-md"
+      ]
+    },
+    {
+      "name": "whats-in-the-box",
+      "source": "./plugins/whats-in-the-box",
+      "description": "Mod: context bar above the prompt with legend, ctx % in the status line, toasts as it fills, a Compact chip at the urgent level, detail pane",
+      "tags": [
+        "misc",
+        "context",
+        "mod"
       ]
     },
     {
@@ -22,6 +102,7 @@
       "source": "./plugins/who-wants-the-job",
       "description": "Model-pinned agents, task routing and a cost report; pairs with savvy-progress for a live subagent panel",
       "tags": [
+        "misc",
         "models",
         "agents",
         "cost"
@@ -32,69 +113,8 @@
       "source": "./plugins/stop-you-violated-the-law",
       "description": "Mod: \"STOP! You violated the law!\" toast when opus is used for a light turn",
       "tags": [
+        "misc",
         "models",
-        "mod"
-      ]
-    },
-    {
-      "name": "whats-in-the-box",
-      "source": "./plugins/whats-in-the-box",
-      "description": "Mod: context bar above the prompt with legend, ctx % in the status line, toasts as it fills, a Compact chip at the urgent level, detail pane",
-      "tags": [
-        "context",
-        "mod"
-      ]
-    },
-    {
-      "name": "your-call",
-      "source": "./plugins/your-call",
-      "description": "Choice UI tool (select, multi, rank, compare matrix, wizard, regenerate), approve-plan tool, plus skills ask-dont-guess, phone-a-friend, ask-the-audience and fifty-fifty",
-      "tags": [
-        "decisions",
-        "ui",
-        "skills"
-      ],
-      "dependencies": [
-        "who-wants-the-job"
-      ]
-    },
-    {
-      "name": "picture-this",
-      "source": "./plugins/picture-this",
-      "description": "Skill show-dont-tell: visualise complexity. Judges whether something is complex enough for a picture, offers options, and draws the one you pick with Claude Code's built-in Visualizer in the thread; side panel (Mermaid) or text where it isn't available",
-      "tags": [
-        "diagrams",
-        "skills"
-      ]
-    },
-    {
-      "name": "too-long-didnt-read",
-      "source": "./plugins/too-long-didnt-read",
-      "description": "Mod: /tldr summarizes the last answer; after big answers Claude ends with a TL;DR picture it picks, drawn by picture-this's show-dont-tell with the built-in Visualizer",
-      "tags": [
-        "summary",
-        "mod"
-      ],
-      "dependencies": [
-        "picture-this"
-      ]
-    },
-    {
-      "name": "matchmaker",
-      "source": "./plugins/matchmaker",
-      "description": "Mod: classifies each prompt, hints which agent to use, and points Claude at the right skill (ask-dont-guess, show-dont-tell, phone-a-friend)",
-      "tags": [
-        "models",
-        "routing",
-        "mod"
-      ]
-    },
-    {
-      "name": "are-you-sure-bro",
-      "source": "./plugins/are-you-sure-bro",
-      "description": "Mod: confirms only dangerous Bash commands (data loss, irreversible) and writes to sensitive files; optional strictness and noisy-output cap",
-      "tags": [
-        "safety",
         "mod"
       ]
     },
@@ -103,18 +123,9 @@
       "source": "./plugins/tell-me-the-damage",
       "description": "Mod: one-line band after each working turn: files changed, tests, time, cost, with expandable details",
       "tags": [
+        "misc",
         "summary",
         "cost",
-        "mod"
-      ]
-    },
-    {
-      "name": "looks-good-to-me",
-      "source": "./plugins/looks-good-to-me",
-      "description": "/lgtm: your auto-approval gate for one turn (safe, decide, plan, push, yolo); chip, log, hooks into your-call and are-you-sure-bro",
-      "tags": [
-        "approval",
-        "gate",
         "mod"
       ]
     }

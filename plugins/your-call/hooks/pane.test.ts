@@ -439,7 +439,7 @@ test('more than 6 options: first 6 shown, the rest behind Show more', manual, as
   await call
 })
 
-test('/decisions lists this session and /decisions 1 reopens', manual, async ($, on) => {
+test('/decide lists this session, /decide 1 reopens, /decide picture asks for a picture', manual, async ($, on) => {
   let filled = ''
   on('prompt.fill', (_: unknown, e: { text: string }) => {
     filled = e.text
@@ -447,14 +447,17 @@ test('/decisions lists this session and /decisions 1 reopens', manual, async ($,
   })
   on('command.run', () => ({ text: 'x' }) as never)
   const { call, m } = await open($, on, two, 'lg1')
-  expect(((await $.command.run({ command: 'decisions', args: '' } as never)) as { text: string }).text).toContain('No decisions')
+  expect(((await $.command.run({ command: 'decide', args: '' } as never)) as { text: string }).text).toContain('No decisions')
   await m.press({ key: 'p-mem' } as never)
   await m.press({ key: 'next' } as never)
   await call
-  const list = ((await $.command.run({ command: 'decisions', args: '' } as never)) as { text: string }).text
+  const list = ((await $.command.run({ command: 'decide', args: '' } as never)) as { text: string }).text
   expect(list).toContain('1. Cache: Which cache? → Mem')
-  expect(((await $.command.run({ command: 'decisions', args: '1' } as never)) as { text: string }).text).toContain('press Enter to reopen')
+  expect(((await $.command.run({ command: 'decide', args: '1' } as never)) as { text: string }).text).toContain('press Enter to reopen')
   expect(filled).toContain('resume:')
   expect(filled).toContain('"mem"')
-  expect(((await $.command.run({ command: 'decisions', args: '9' } as never)) as { text: string }).text).toContain('No decision 9')
+  expect(((await $.command.run({ command: 'decide', args: '9' } as never)) as { text: string }).text).toContain('No decision 9')
+  expect(((await $.command.run({ command: 'decide', args: 'picture' } as never)) as { text: string }).text).toContain('picture of 1 decision is in the prompt box')
+  expect(filled).toContain('show-dont-tell')
+  expect(filled).toContain('"title":"Cache"')
 })

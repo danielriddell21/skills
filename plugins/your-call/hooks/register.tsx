@@ -100,6 +100,9 @@ const approvals = atom({ plugin: 'your-call', key: 'approvals' } as const, [])
 const PLAN_PANE = 'your-call-plan'
 const APPROVE = 'mcp__your-call__approve'
 
+/** The path every decision follows, always in the system prompt so the skills fire without a CLAUDE.md. */
+export const PATH_RULE = `Claude informs, the user decides: never make a choice about the user's work, code or risk for them. On the way to a non-trivial decision, use the Skill tool to load the step that fits, in this order, and skip steps that are not needed: (1) discover: fifty-fifty when 4+ options may fail stated constraints, ask-the-audience to research and vote when 2-5 options are close or the user wants opinions, phone-a-friend for a devil's advocate pre-mortem against the leading option or when the user asks for a second opinion; (2) see it: show-dont-tell when the answer has 6+ linked parts, a cycle or hub, a multi-step or multi-actor flow, 4+ states, 3+ options on 3+ criteria, or the user asks to compare, explain a flow, or see a picture; (3) your call: end with \`${TOOL}\`, the same options and names as any picture, nothing preselected. For destructive, irreversible, outward-facing or ambiguous requests, load ask-dont-guess first.`
+
 export const VISUALIZER = 'mcp__visualize__show_widget'
 /** Added to the rule when the request offers the Visualizer: the decision's chart is drawn in the thread too. */
 export const VIZ_RULE = `When a your-call step carries a viz (or a compare step weighs 3+ options), also draw that chart with \`${VISUALIZER}\` in your reply right before calling the tool: the same options, names and scores as the step, nothing preselected or crowned. The pane keeps its own text chart for surfaces without the Visualizer.`
@@ -345,7 +348,7 @@ export const register: Register = (on, options) => {
 
   on('prompt.compose', async ($, e, next) => {
     const r = await next(e)
-    const text = e.tools.includes(VISUALIZER) ? `${RULE} ${VIZ_RULE}` : RULE
+    const text = [RULE, PATH_RULE, e.tools.includes(VISUALIZER) ? VIZ_RULE : ''].filter(Boolean).join(' ')
     return { sections: [...r.sections, { id: 'your-call:rule', text, scope: 'session' as const }] }
   })
 

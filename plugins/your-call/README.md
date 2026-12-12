@@ -16,6 +16,8 @@ Mod + skills for decisions.
 
 Charts in Claude's replies are drawn by Claude Code's built-in Visualizer (see `picture-this`'s `show-dont-tell` skill).
 
+**Path rule.** The mod also adds a short section to every system prompt: Claude informs, you decide, and the path to a decision (discover with a lifeline, see it with `show-dont-tell`, end with a your-call question, nothing preselected). It is there so the skills fire on implicit requests without a CLAUDE.md change (results in [`evals/results.md`](../../evals/results.md)); without the mod, use [`examples/CLAUDE.md`](../../examples/CLAUDE.md).
+
 **Skills**
 - `ask-dont-guess`: list assumptions, ask before non-trivial or irreversible actions, show what will run, report what happened.
 - `phone-a-friend`: one fresh subagent (`sniper` or `spy`) plays devil's advocate against the leading option as a pre-mortem: it assumes the choice failed six months on and explains why, with evidence, when it breaks and the early warning to watch. Its case goes to you next to the option; you decide.

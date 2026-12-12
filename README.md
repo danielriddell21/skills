@@ -18,6 +18,20 @@ your prompt ─▶ discover ─▶ see it ─▶ your call ─▶ you decide ─
 
 Steps that aren't needed are skipped (a simple fix goes straight to acting), but no step chooses for you.
 
+### Do the skills trigger on their own?
+
+Partly. A skill fires when its description matches the request, and Claude reliably uses one when you name it ("ask the audience", "phone a friend"). On implicit requests ("compare Redis, Memcached and in-memory") it often answers directly instead. What makes the path happen:
+
+| Piece | How it reaches Claude | Needs |
+|---|---|---|
+| `your-call` path rule | A short section in every system prompt: the three steps, which skill fits each, and "end with a question, nothing preselected" | The `your-call` mod enabled |
+| `matchmaker` skill hints | A hint per prompt naming the skill that fits | The `matchmaker` mod enabled; interactive sessions only (headless `claude -p` skips the hook) |
+| Skill descriptions | Claude matching the request to a skill | Nothing; weakest on implicit requests |
+
+Without the mods (skills only, or headless), copy the snippet in [`examples/CLAUDE.md`](examples/CLAUDE.md) into your `CLAUDE.md`: it is the same path rule.
+
+Measured so far (headless, in an empty repo): named requests fire reliably, implicit ones mostly don't, with or without the path rule (20 of 31 eval cases pass; see [`evals/results.md`](evals/results.md)). Until that improves, name the skill or lifeline when you want it: "picture it", "ask the audience", "fifty-fifty these", "phone a friend".
+
 ## See it
 
 ### `picture-this`
@@ -127,4 +141,4 @@ scripts/check-mods.sh                  # claude plugin validate + test for every
 scripts/run-evals.sh                   # skill trigger evals (spends tokens)
 ```
 
-Early: validated, unit-tested, and hook-level tested with the plugin test kit (panes, wizard, context bar), but not yet used in a live interactive session. Skill trigger evals (`scripts/run-evals.sh`, results in `evals/results.md`): 15 of 24 pass; skills fire when named but rarely on implicit requests. Static overhead is roughly 1k tokens per turn (cached). MIT, see `LICENSE`.
+Early: validated, unit-tested, and hook-level tested with the plugin test kit (panes, wizard, context bar), but not yet used in a live interactive session. Skill trigger evals (`scripts/run-evals.sh`, results in `evals/results.md`): 20 of 31 pass with the path rule; skills fire when named but rarely on implicit requests. Static overhead is roughly 1k tokens per turn (cached). MIT, see `LICENSE`.

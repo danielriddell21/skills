@@ -69,3 +69,13 @@ test('Visualizer rule and the /decide picture request', () => {
   expect(r).toContain('a record, not an offer')
   expect(r).toContain('"n":1')
 })
+
+import { PATH_RULE } from './register'
+
+test('path rule names every step, in order, and the ask tool', () => {
+  const at = (w: string) => PATH_RULE.indexOf(w)
+  for (const w of ['fifty-fifty', 'ask-the-audience', 'phone-a-friend', 'show-dont-tell', 'mcp__your-call__ask', 'ask-dont-guess']) expect(at(w)).toBeGreaterThan(-1)
+  expect(at('fifty-fifty')).toBeLessThan(at('show-dont-tell'))
+  expect(at('show-dont-tell')).toBeLessThan(at('mcp__your-call__ask'))
+  expect(PATH_RULE).toContain('nothing preselected')
+})

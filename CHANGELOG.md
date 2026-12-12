@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.3
+
+- `your-call` adds the path rule to its system section: Claude informs, you decide; on the way to a non-trivial decision it loads the step that fits (a lifeline to discover, `show-dont-tell` to see it) and ends with a your-call question, nothing preselected; `ask-dont-guess` first for risky or ambiguous requests. It is meant to make the skills fire on implicit requests without a CLAUDE.md change; so far it doesn't measurably (see below).
+- `examples/CLAUDE.md`: the same rule as a snippet, for setups without the mods (skills only, or headless `claude -p`).
+- README: how the skills trigger (the path rule, matchmaker's hints, skill descriptions) and when you need the snippet.
+- Trigger evals re-run with the path rule: 20 of 31 pass. The rule reaches Claude (headless too), but implicit requests still rarely load a skill: named ones fire, `show-dont-tell` and `ask-dont-guess` didn't fire on any implicit prompt. The headless harness (empty repo, plan mode) is a rough proxy; details in `evals/results.md`.
+- `your-call` is now 0.8.3; the other plugins are unchanged.
+
 ## 0.8.2
 
 The two jobs now meet: a picture of options ends in a question, decisions get pictures, and the repo is organised around See it and Your call.

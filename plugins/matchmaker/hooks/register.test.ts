@@ -109,3 +109,20 @@ test('two halves: skill hints and agent hints switch separately', () => {
   expect(hintOn('search', false, true)).toBe(true)
   expect(hintOn('search', true, false)).toBe(false)
 })
+
+import { isPersonTurn } from './register'
+
+test('a typed prompt (origin composer) gets its hint; a notification does not', async ($, on) => {
+  const seen: string[] = []
+  on('model.classify', () => ({ value: 'search' }) as never)
+  on('prompt.submit', (_: unknown, e: { text: string; context?: readonly string[] }) => {
+    seen.push((e.context ?? []).join(' '))
+    return { text: e.text }
+  })
+  await $.prompt.submit({ text: 'push this to main', origin: { kind: 'composer' } } as never)
+  await $.prompt.submit({ text: 'push this to main', origin: { kind: 'task-notification' } } as never)
+  expect(seen[0]).toContain('your-call:ask-dont-guess')
+  expect(seen[1]).toBe('')
+  expect(isPersonTurn({ kind: 'sdk' })).toBe(true)
+  expect(isPersonTurn({ kind: 'plugin' })).toBe(false)
+})

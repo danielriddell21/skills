@@ -69,6 +69,12 @@ export const RULES: [label: (typeof LABELS)[number], re: RegExp][] = [
 
 export const ruleLabel = (text: string): (typeof LABELS)[number] | undefined => RULES.find(([, re]) => re.test(text))?.[0]
 
+/**
+ * A prompt from the person (typed, sent from the phone, or a headless/SDK turn), not a notification,
+ * schedule, peer or plugin. Current Claude Code stamps every prompt's origin; older ones sent none.
+ */
+export const isPersonTurn = (origin: { kind: string } | undefined): boolean => origin === undefined || ['composer', 'bridge', 'sdk'].includes(origin.kind)
+
 export const chipText = (label: string): string => `✦ ${label} → ${AGENT[label] ?? label}`
 
 export const shouldClassify = (text: string, hasOrigin: boolean, isOffNow: boolean, minChars = 40): boolean => {
@@ -91,7 +97,7 @@ export const register: Register = (on, options) => {
     const t = e.text.trim()
 
     const off = await read($, isOff)
-    if (e.origin !== undefined || off || t.startsWith('/')) return next(e)
+    if (!isPersonTurn(e.origin) || off || t.startsWith('/')) return next(e)
 
     // A free rule first; the classifier only for longer prompts no rule matched.
     const ruled = skillHints ? ruleLabel(t) : undefined

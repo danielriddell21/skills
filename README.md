@@ -30,7 +30,7 @@ Partly. A skill fires when its description matches the request, and Claude relia
 
 Without the mods (skills only, or headless), copy the snippet in [`examples/CLAUDE.md`](examples/CLAUDE.md) into your `CLAUDE.md`: it is the same path rule.
 
-Measured so far (headless, in an empty repo): named requests fire reliably, implicit ones mostly don't, with or without the path rule (20 of 31 eval cases pass; see [`evals/results.md`](evals/results.md)). Until that improves, name the skill or lifeline when you want it: "picture it", "ask the audience", "fifty-fifty these", "phone a friend".
+Measured so far (headless, in an empty repo and in this repo): named requests fire reliably; implicit ones don't, with or without the path rule (see [`evals/results.md`](evals/results.md)). Until that improves, name the skill or lifeline when you want it: "picture it", "ask the audience", "fifty-fifty these", "phone a friend".
 
 ## See it
 
@@ -141,4 +141,4 @@ scripts/check-mods.sh                  # claude plugin validate + test for every
 scripts/run-evals.sh                   # skill trigger evals (spends tokens)
 ```
 
-Early: validated, unit-tested, and hook-level tested with the plugin test kit (panes, wizard, context bar), but not yet used in a live interactive session. Skill trigger evals (`scripts/run-evals.sh`, results in `evals/results.md`): 20 of 31 pass with the path rule; skills fire when named but rarely on implicit requests. Static overhead is roughly 1k tokens per turn (cached). MIT, see `LICENSE`.
+Early: validated, unit-tested, and hook-level tested with the plugin test kit (question cards, wizard, context bar), but not yet used in a live interactive session. Skill trigger evals (`scripts/run-evals.sh`, results in `evals/results.md`): 20 of 31 pass with the path rule, and none of the implicit prompts fire in a real repo either; skills fire when named. Static overhead is roughly 1k tokens per turn (cached). MIT, see `LICENSE`.

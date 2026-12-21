@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.4
+
+- `your-call` asks in the chat, not a side pane: a question or plan approval is a card under the tool's own row while it waits, then a one-line row once answered. The pane is gone, and with it the "widen the terminal" failure that fell back to a plain question. Simple questions (one step, 2-4 options) still use Claude Code's built-in question dialog.
+- The question card is slimmer: the question, the ★ why, each option with its detail, pros and cons on one line, and Back / Next / Skip / More…. Type your own, how sure, none fit, explain (?), veto (✕) and Decide later sit behind More…; Undo and Redo appear once you change a pick. No divider lines on either card.
+- `scripts/run-evals.sh` can run in a copy of a real repo (`EVAL_REPO=.`, 8 turns), with `evals/triggers-repo.json`: implicit prompts about this repo. Results: no implicit prompt loaded a skill, in this repo or the generic set; named ones still fire.
+- `your-call` is now 0.8.4; the other plugins are unchanged.
+
 ## 0.8.3
 
 - `your-call` adds the path rule to its system section: Claude informs, you decide; on the way to a non-trivial decision it loads the step that fits (a lifeline to discover, `show-dont-tell` to see it) and ends with a your-call question, nothing preselected; `ask-dont-guess` first for risky or ambiguous requests. It is meant to make the skills fire on implicit requests without a CLAUDE.md change; so far it doesn't measurably (see below).

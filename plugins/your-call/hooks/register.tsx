@@ -9,7 +9,6 @@ import { CONFIDENCE, OTHER, initialPicks, isComplete, lastKey, nextVisible, prev
 import { normalizeSpec } from './spec'
 import { keyedLines, textLines } from './viz'
 
-const PANE = 'your-call'
 
 /** The `last` store after these decisions: the picks to offer again next time, per question. */
 const nextLast = (saved: Record<string, string[]>, decisions: { question: string; picks: string[] }[]): Record<string, string[]> => {
@@ -97,7 +96,6 @@ const TOOL = 'mcp__your-call__ask'
 const view = atom({ plugin: 'your-call', key: 'view' } as const, null)
 const plan = atom({ plugin: 'your-call', key: 'plan' } as const, null)
 const approvals = atom({ plugin: 'your-call', key: 'approvals' } as const, [])
-const PLAN_PANE = 'your-call-plan'
 const APPROVE = 'mcp__your-call__approve'
 
 /** The path every decision follows, always in the system prompt so the skills fire without a CLAUDE.md. */
@@ -267,9 +265,8 @@ export const buildDecisions = (v: View, picks: Record<string, string[]> = v.pick
     }
   })
 
-const RULE_LINE = '─'.repeat(40)
 // Toasts show 3 lines of 40 columns (see too-long-didnt-read/hooks/toast.ts).
-export const TOASTS = { idle: 'your-call: still waiting on your answer', unplaced: 'your-call: widen the terminal or reopen to answer' }
+export const TOASTS = { idle: 'your-call: still waiting on your answer' }
 
 /** A fresh view of a spec: nothing resumed; the picks given (an armed /lgtm's) or none. */
 const blankView = (title: string, steps: Step[], picks: Record<string, string[]>): View => ({
@@ -412,19 +409,11 @@ export const register: Register = (on, options) => {
             })
           : undefined,
       ]
-      const opened = await $.ui.open({ id: PANE, title: v.title, focus: true, closeOnEscape: true, rows: 20 })
-
-      if (!opened.isPlaced) {
-        finish?.({ cancelled: true })
-        $.ui.toast(TOASTS.unplaced)
-      }
-
       const out = await outcome
       const fin = await read($, view)
       for (const t of timers) t?.cancel()
       finish = null
       await update($, view, () => null)
-      await $.ui.close({ id: PANE })
       await remembered(out)
       if ('decisions' in out) {
         history.push({ title: v.title, at: await $.clock.now(), steps, decisions: out.decisions, state: stateOf(fin ?? v) })
@@ -466,17 +455,9 @@ export const register: Register = (on, options) => {
       const outcome = new Promise<object>(resolve => {
         planFinish = resolve
       })
-      const opened = await $.ui.open({ id: PLAN_PANE, title, focus: true, closeOnEscape: true, rows: 20 })
-
-      if (!opened.isPlaced) {
-        planFinish?.({ cancelled: true })
-        $.ui.toast(TOASTS.unplaced)
-      }
-
       const out = await outcome
       planFinish = null
       await update($, plan, () => null)
-      await $.ui.close({ id: PLAN_PANE })
       if ('approved' in out) await logAuto()
       return reply(out)
     })
@@ -484,16 +465,364 @@ export const register: Register = (on, options) => {
     return run
   })
 
-  on('ui.close', ($, e, next) => {
-    if (e.origin === 'person') {
-      finish?.({ cancelled: true })
-      planFinish?.({ cancelled: true })
-    }
-    return next(e)
-  })
 
-  on('ui.render', { component: 'ToolUse' }, ($, e, next) => {
+  // The question is asked in the chat, under the tool's own row, while it waits: no side pane.
+  on('ui.render', { component: 'ToolUse' }, async ($, e, next) => {
     if (e.props.tool !== TOOL && e.props.tool !== APPROVE) return next(e)
+    const liveView = e.props.isRunning && e.props.tool === TOOL ? await read($, view) : null
+    const livePlan = e.props.isRunning && e.props.tool === APPROVE ? await read($, plan) : null
+
+    if (livePlan) {
+    const { Box, Text, Button, Input: InputEl } = $.ui.resolve(e)
+      // Mobile has no text inputs; they resolve to something that draws nothing there.
+      const Input = e.surface === 'mobile' ? undefined : InputEl
+      const pv = livePlan
+  
+      const setPlan = (fn: (x: PlanView) => PlanView) => update($, plan, x => (x ? fn(x) : x))
+      const pending = pv.rows.filter(r => !r.auto)
+      const autoIds = pv.rows.filter(r => r.auto).map(r => r.id)
+      const ticked = pv.ticked.filter(t => pending.some(r => r.id === t))
+      const done = (ids: string[]) =>
+        planFinish?.({ approved: ids, rejected: pv.rows.map(r => r.id).filter(id => !ids.includes(id)), autoApproved: autoIds.length ? autoIds : undefined, note: pv.note || undefined })
+      const toggle = (id: string) => setPlan(x => ({ ...x, ticked: toggled(x.ticked, id) }))
+      const tone = riskTone
+  
+      return (
+        <Box flexDirection="column" borderStyle="round" borderColor="claude" paddingX={1}>
+          <Text bold color="claude">◆ {pv.title}</Text>
+          {pv.why && <Text> {pv.why}</Text>}
+          {pv.rows.map((r, i) => (
+            <Box key={`pr-${r.id}`} flexDirection="column">
+              {i > 0 && <Text> </Text>}
+              {r.auto ? (
+                <Box>
+                  <Text color="success">✓ {r.label}  </Text>
+                  <Text dimColor>auto-approved (lgtm)</Text>
+                </Box>
+              ) : (
+                <Box>
+                  <Button key={`t-${r.id}`} label={`${pv.ticked.includes(r.id) ? '☑' : '☐'} ${r.label}`} onPress={() => toggle(r.id)} />
+                  <Text color={tone(r.risk)}>  {r.risk}</Text>
+                  <Text dimColor> · {r.action}</Text>
+                </Box>
+              )}
+              {r.command && <Text dimColor>    $ {r.command}</Text>}
+              {r.detail && <Text dimColor>    {r.detail}</Text>}
+            </Box>
+          ))}
+          <Text> </Text>
+          {Input && (
+            <Input
+              key="plan-note"
+              label="note for Claude:"
+              placeholder="optional"
+              value={pv.note}
+              submitLabel="save"
+              onInput={t => setPlan(x => ({ ...x, note: t }))}
+              onSubmit={() => undefined}
+            />
+          )}
+          <Box>
+            <Button key="ok" label={`Approve selected (${ticked.length + autoIds.length}/${pv.rows.length})`} onPress={() => done([...autoIds, ...ticked])} />
+            <Button key="all" label="Approve all" onPress={() => done(pv.rows.map(r => r.id))} />
+            <Button key="none" label="Reject all" onPress={() => done(autoIds)} />
+            <Button key="skip" label="Skip" onPress={() => planFinish?.({ cancelled: true })} />
+          </Box>
+          <Text dimColor>Skip cancels · nothing runs that is not ticked</Text>
+        </Box>
+      )
+    }
+
+    if (liveView) {
+    const { Box, Text, Button, Input: InputEl } = $.ui.resolve(e)
+      // Mobile has no text inputs; they resolve to something that draws nothing there.
+      const Input = e.surface === 'mobile' ? undefined : InputEl
+      const v = liveView
+  
+      const set = (fn: (x: View) => View) => update($, view, x => (x ? fn(x) : x))
+      // A change you may want to take back: remembered for Undo, and it clears Redo.
+      const commit = (fn: (x: View) => View) => update($, view, x => (x ? withUndo(x, fn(x)) : x))
+      const step = v.steps[v.idx]
+      const picks = v.picks[step.id] ?? []
+      const vis = visibleIdx(v.steps, v.picks)
+      const auto = isAutoConfirm(autoConfirm, v.steps.length, step.kind)
+  
+      const setPicks = (stepId: string, next_: string[]) =>
+        commit(x => {
+          const reset = resetDependents(x.steps, { ...x.picks, [stepId]: next_ }, x.notes, stepId)
+          return { ...x, picks: reset.picks, notes: reset.notes }
+        })
+  
+      const toggle = (id: string) => {
+        if ((v.vetoed[step.id] ?? []).includes(id)) return
+        if (auto) return finish?.({ decisions: buildDecisions(v, { ...v.picks, [step.id]: [id] }) })
+        const cur = v.picks[step.id] ?? []
+        return setPicks(step.id, step.kind === 'many' ? toggled(cur, id) : [id])
+      }
+  
+      const move = (id: string, d: number) => setPicks(step.id, moved(v.picks[step.id] ?? [], id, d))
+  
+      const bump = (stepId: string, name: string, current: number, d: number) =>
+        commit(x => ({ ...x, weights: { ...x.weights, [weightKey(stepId, name)]: Math.max(0, Math.min(10, current + d)) } }))
+  
+      const typeOwn = (text: string) => {
+        const t = text.trim()
+        if (!t) return
+        const others = { ...v.others, [step.id]: t }
+        const cur = v.picks[step.id] ?? []
+        const next_ = step.kind === 'many' ? [...cur.filter(c => c !== OTHER), OTHER] : [OTHER]
+        if (auto) return finish?.({ decisions: buildDecisions({ ...v, others }, { ...v.picks, [step.id]: next_ }) })
+        return commit(x => {
+          const reset = resetDependents(x.steps, { ...x.picks, [step.id]: next_ }, x.notes, step.id)
+          return { ...x, others, picks: reset.picks, notes: reset.notes }
+        })
+      }
+  
+      const veto = (id: string) => commit(x => toggleVeto(x, step.id, id))
+      const explain = (o: { id: string; label: string }) => finish?.({ explain: { step: step.id, option: o.id, label: o.label }, state: stateOf(v) })
+      const defer = () => finish?.({ deferred: true, state: stateOf(v) })
+      const more = v.more === true
+      const vetoedHere = v.vetoed[step.id] ?? []
+      const anyVeto = Object.values(v.vetoed).some(a => a.length > 0)
+      const proposeOthers = () =>
+        finish?.({ regenerate: 'propose different options', vetoed: Object.fromEntries(Object.entries(v.vetoed).filter(([, a]) => a.length)), state: stateOf(v) })
+  
+      if (v.phase === 'review') {
+        const open = vis.filter(i => !isComplete(v.steps[i], v.picks))
+        return (
+          <Box flexDirection="column" borderStyle="round" borderColor="claude" paddingX={1}>
+            <Text bold color="claude">◆ {v.title}: review</Text>
+            {vis.map(i => {
+              const s = v.steps[i]
+              const done = isComplete(s, v.picks)
+              const label = labelsFor(s, v.picks[s.id] ?? [], v.others).join(', ')
+              return (
+                <Box key={`rl-${s.id}`}>
+                  <Text color={done ? 'success' : 'warning'}>{done ? '✓ ' : '○ '}</Text>
+                  <Button
+                    key={`rev-${s.id}`}
+                    label={`${s.question} -> ${label || '(unanswered)'}`}
+                    onPress={() => set(x => ({ ...x, idx: i, phase: 'step', fromReview: true }))}
+                  />
+                </Box>
+              )
+            })}
+            <Text dimColor>{open.length > 0 ? `${open.length} unanswered: click one to answer it.` : 'Click a line to change it.'}</Text>
+            <Box>
+              <Button key="back" label="Back" onPress={() => set(x => ({ ...x, phase: 'step', idx: vis.at(-1) ?? x.idx, fromReview: false }))} />
+              <Button key="confirm" label="Confirm" onPress={() => (open.length === 0 ? finish?.({ decisions: buildDecisions(v) }) : undefined)} />
+            </Box>
+          </Box>
+        )
+      }
+  
+      const ready = isComplete(step, v.picks)
+      const nxt = nextVisible(v.steps, v.picks, v.idx)
+      const prv = prevVisible(v.steps, v.picks, v.idx)
+      const isLast = nxt === undefined
+      const wt = weightedFor(step, v.weights)
+      const many = vis.length > 1
+      const nextLabel = nextLabelOf(isLast, v.fromReview, many)
+      const last = v.last[step.id] ?? []
+      const recommended = step.options.find(o => o.recommended)
+      const shown = shownOptions(step, !!v.showAll[step.id], picks)
+      const hiddenCount = step.options.length - shown.length
+  
+      return (
+        <Box flexDirection="column" borderStyle="round" borderColor="claude" paddingX={1}>
+          <Box>
+            <Text bold color="claude">◆ {v.title}{'  '}</Text>
+            {many &&
+              vis.map(i => {
+                const s = v.steps[i]
+                const here = i === v.idx
+                const done = isComplete(s, v.picks)
+                return (
+                  <Text key={`pg-${s.id}`} color={progressTone(here, done)} bold={here} dimColor={!here && !done}>
+                    {here || done ? '● ' : '○ '}
+                    {short(s.question)}
+                    {'  '}
+                  </Text>
+                )
+              })}
+          </Box>
+  
+          <Text bold> {step.question}</Text>
+          {step.why && recommended && <Text color="success">★ {step.why}</Text>}
+  
+          {step.audience && (
+            <Box flexDirection="column">
+              {keyedLines(textLines({ type: 'bars', title: 'The audience says', values: step.audience.votes }, step.options, picks)).map(({ key, line }) => (
+                <Text key={`au-${key}`} dimColor>{line}</Text>
+              ))}
+            </Box>
+          )}
+  
+          {step.viz && (
+            <Box flexDirection="column">
+              {keyedLines(textLines(step.viz, step.options, picks)).map(({ key, line }) => (
+                <Text key={`v-${key}`} dimColor>{line}</Text>
+              ))}
+            </Box>
+          )}
+  
+          {step.kind === 'compare' && step.criteria && wt && (
+            <Box flexDirection="column">
+              {step.criteria.map(c => {
+                const w = weightOf(step.id, c, v.weights)
+                return (
+                  <Box key={`c-${c.name}`}>
+                    <Text>{c.name} </Text>
+                    <Button key={`wm-${c.name}`} label="-" onPress={() => bump(step.id, c.name, w, -1)} />
+                    <Text> weight {w} </Text>
+                    <Button key={`wp-${c.name}`} label="+" onPress={() => bump(step.id, c.name, w, 1)} />
+                    <Text dimColor> {step.options.map(o => `${o.label} ${c.scores[o.id] ?? '-'}`).join(' | ')}</Text>
+                  </Box>
+                )
+              })}
+              <Text color="warning">
+                weighted: {step.options.map(o => `${o.id === wt.leader ? '★ ' : ''}${o.label} ${wt.totals[o.id]}`).join(' | ')}
+              </Text>
+              {!step.measured && <Text dimColor>scores are Claude's estimates, not measurements</Text>}
+            </Box>
+          )}
+  
+          {step.kind === 'rank'
+            ? picks.map((id, i) => {
+                const o = step.options.find(x => x.id === id)
+                return (
+                  <Box key={`k-${id}`}>
+                    <Text>
+                      {i + 1}. {o?.label ?? id}{' '}
+                    </Text>
+                    <Button key={`u-${id}`} label="Up" onPress={() => move(id, -1)} />
+                    <Button key={`d-${id}`} label="Down" onPress={() => move(id, 1)} />
+                    {o?.recommended && <Text color="success"> ★ recommended</Text>}
+                  </Box>
+                )
+              })
+            : shown.map(o => {
+                const on_ = picks.includes(o.id)
+                const mark = markOf(step.kind === 'many', on_)
+                const isVetoed = vetoedHere.includes(o.id)
+                return (
+                  <Box key={`o-${o.id}`} flexDirection="column">
+                    {isVetoed ? (
+                      <Box>
+                        <Text dimColor>✕ {o.label}  (vetoed) </Text>
+                        <Button key={`x-${o.id}`} label="restore" onPress={() => veto(o.id)} />
+                      </Box>
+                    ) : (
+                      <Box>
+                        <Button key={`p-${o.id}`} label={`${mark} ${o.label}${wt?.leader === o.id ? ' ★' : ''}`} onPress={() => toggle(o.id)} />
+                        {o.recommended && <Text color="success"> ★ recommended</Text>}
+                        {last.includes(o.id) && <Text dimColor> last time</Text>}
+                        {more && <Text> </Text>}
+                        {more && <Button key={`q-${o.id}`} label="?" onPress={() => explain(o)} />}
+                        {more && <Button key={`x-${o.id}`} label="✕" onPress={() => veto(o.id)} />}
+                      </Box>
+                    )}
+                    {!isVetoed && (o.detail || o.pros?.length || o.cons?.length) && (
+                      <Box>
+                        <Text dimColor>    {o.detail ?? ''}</Text>
+                        {o.pros?.map(p => <Text key={`+${o.id}${p}`} color="success">{'  '}+ {p}</Text>)}
+                        {o.cons?.map(c => <Text key={`-${o.id}${c}`} color="error">{'  '}− {c}</Text>)}
+                      </Box>
+                    )}
+                    {on_ && !auto && more && Input && (
+                      <Input
+                        key={`n-${step.id}-${o.id}`}
+                        label="    tweak:"
+                        placeholder="optional note"
+                        value={v.notes[`${step.id}:${o.id}`] ?? ''}
+                        submitLabel="save"
+                        onInput={t => set(x => ({ ...x, notes: { ...x.notes, [`${step.id}:${o.id}`]: t } }))}
+                        onSubmit={() => undefined}
+                      />
+                    )}
+                  </Box>
+                )
+              })}
+          {step.kind !== 'rank' && step.options.length > LIMIT + 1 && (
+            <Button
+              key={`more-${step.id}`}
+              label={v.showAll[step.id] ? 'Show fewer' : `Show ${hiddenCount} more`}
+              onPress={() => set(x => ({ ...x, showAll: { ...x.showAll, [step.id]: !x.showAll[step.id] } }))}
+            />
+          )}
+  
+          {more && (step.kind === 'one' || step.kind === 'many') && Input && (
+            <Input
+              key={`other-${step.id}`}
+              label="or type your own:"
+              placeholder="your answer, then Enter"
+              value={v.others[step.id] ?? ''}
+              submitLabel="use this"
+              onInput={t => set(x => ({ ...x, others: { ...x.others, [step.id]: t } }))}
+              onSubmit={t => typeOwn(t)}
+            />
+          )}
+  
+          {more && askConfidence && !auto && step.kind !== 'rank' && (
+            <Box>
+              <Text dimColor>how sure? </Text>
+              {CONFIDENCE.map(c => (
+                <Button
+                  key={`cf-${c}`}
+                  label={v.confidence[step.id] === c ? `● ${c}` : c}
+                  onPress={() =>
+                    commit(x => {
+                      const { [step.id]: _drop, ...rest } = x.confidence
+                      return { ...x, confidence: x.confidence[step.id] === c ? rest : { ...x.confidence, [step.id]: c } }
+                    })
+                  }
+                />
+              ))}
+            </Box>
+          )}
+  
+          {!more ? null : Input ? (
+            <Input
+            key="regen"
+            label="none fit? say what you want instead:"
+            placeholder="then Enter to regenerate"
+            value={v.regen}
+            submitLabel="regenerate"
+            onInput={t => set(x => ({ ...x, regen: t }))}
+            onSubmit={t => finish?.({ regenerate: t.trim() || 'propose different options' })}
+          />
+          ) : (
+            <Button key="regen" label="None fit" onPress={() => finish?.({ regenerate: 'propose different options' })} />
+          )}
+  
+          {!ready && <Text dimColor>{step.kind === 'many' ? 'Pick at least one to continue.' : 'Pick an option to continue.'}</Text>}
+  
+          <Box>
+            {prv !== undefined && <Button key="prev" label="Back" onPress={() => set(x => ({ ...x, idx: prv }))} />}
+            <Button
+              key="next"
+              label={nextLabel}
+              onPress={() => {
+                if (!ready) return
+                if (v.fromReview) return set(x => ({ ...x, phase: 'review', fromReview: false }))
+                if (nxt !== undefined) return set(x => ({ ...x, idx: nxt }))
+                if (many) return set(x => ({ ...x, phase: 'review' }))
+                finish?.({ decisions: buildDecisions(v) })
+              }}
+            />
+            <Button key="skip" label="Skip" onPress={() => finish?.({ cancelled: true })} />
+            {v.undo.length > 0 && <Button key="undo" label="Undo" onPress={() => set(undoOf)} />}
+            {v.redo.length > 0 && <Button key="redo" label="Redo" onPress={() => set(redoOf)} />}
+            <Button key="more" label={more ? 'Less' : 'More…'} onPress={() => set(x => ({ ...x, more: !x.more }))} />
+          </Box>
+          {more && (<Box>
+            <Button key="defer" label="Decide later" onPress={defer} />
+            {anyVeto && <Button key="others" label="Propose others" onPress={proposeOthers} />}
+          </Box>)}
+        </Box>
+      )
+    }
+
     const { Text } = $.ui.resolve(e)
     const title = (e.props.input as { title?: string } | undefined)?.title
     return (
@@ -520,361 +849,4 @@ export const register: Register = (on, options) => {
     )
   })
 
-  on('ui.render', { component: 'Pane', requestId: PLAN_PANE }, async ($, e) => {
-    const { Box, Text, Button, Input: InputEl } = $.ui.resolve(e)
-    // Mobile has no text inputs; they resolve to something that draws nothing there.
-    const Input = e.surface === 'mobile' ? undefined : InputEl
-    const pv = await read($, plan)
-
-    if (!pv) return <Text dimColor>No plan pending.</Text>
-
-    const setPlan = (fn: (x: PlanView) => PlanView) => update($, plan, x => (x ? fn(x) : x))
-    const pending = pv.rows.filter(r => !r.auto)
-    const autoIds = pv.rows.filter(r => r.auto).map(r => r.id)
-    const ticked = pv.ticked.filter(t => pending.some(r => r.id === t))
-    const done = (ids: string[]) =>
-      planFinish?.({ approved: ids, rejected: pv.rows.map(r => r.id).filter(id => !ids.includes(id)), autoApproved: autoIds.length ? autoIds : undefined, note: pv.note || undefined })
-    const toggle = (id: string) => setPlan(x => ({ ...x, ticked: toggled(x.ticked, id) }))
-    const tone = riskTone
-
-    return (
-      <Box flexDirection="column">
-        <Text bold color="claude">◆ {pv.title}</Text>
-        <Text dimColor>{RULE_LINE}</Text>
-        {pv.why && <Text> {pv.why}</Text>}
-        {pv.rows.map((r, i) => (
-          <Box key={`pr-${r.id}`} flexDirection="column">
-            {i > 0 && <Text> </Text>}
-            {r.auto ? (
-              <Box>
-                <Text color="success">✓ {r.label}  </Text>
-                <Text dimColor>auto-approved (lgtm)</Text>
-              </Box>
-            ) : (
-              <Box>
-                <Button key={`t-${r.id}`} label={`${pv.ticked.includes(r.id) ? '☑' : '☐'} ${r.label}`} onPress={() => toggle(r.id)} />
-                <Text color={tone(r.risk)}>  {r.risk}</Text>
-                <Text dimColor> · {r.action}</Text>
-              </Box>
-            )}
-            {r.command && <Text dimColor>    $ {r.command}</Text>}
-            {r.detail && <Text dimColor>    {r.detail}</Text>}
-          </Box>
-        ))}
-        <Text> </Text>
-        {Input && (
-          <Input
-            key="plan-note"
-            label="note for Claude:"
-            placeholder="optional"
-            value={pv.note}
-            submitLabel="save"
-            onInput={t => setPlan(x => ({ ...x, note: t }))}
-            onSubmit={() => undefined}
-          />
-        )}
-        <Text dimColor>{RULE_LINE}</Text>
-        <Box>
-          <Button key="ok" label={`Approve selected (${ticked.length + autoIds.length}/${pv.rows.length})`} onPress={() => done([...autoIds, ...ticked])} />
-          <Button key="all" label="Approve all" onPress={() => done(pv.rows.map(r => r.id))} />
-          <Button key="none" label="Reject all" onPress={() => done(autoIds)} />
-          <Button key="skip" label="Skip" onPress={() => planFinish?.({ cancelled: true })} />
-        </Box>
-        <Text dimColor>Esc skips · nothing runs that is not ticked</Text>
-      </Box>
-    )
-  })
-
-  on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
-    const { Box, Text, Button, Input: InputEl } = $.ui.resolve(e)
-    // Mobile has no text inputs; they resolve to something that draws nothing there.
-    const Input = e.surface === 'mobile' ? undefined : InputEl
-    const v = await read($, view)
-
-    if (!v) return <Text dimColor>No decision pending.</Text>
-
-    const set = (fn: (x: View) => View) => update($, view, x => (x ? fn(x) : x))
-    // A change you may want to take back: remembered for Undo, and it clears Redo.
-    const commit = (fn: (x: View) => View) => update($, view, x => (x ? withUndo(x, fn(x)) : x))
-    const step = v.steps[v.idx]
-    const picks = v.picks[step.id] ?? []
-    const vis = visibleIdx(v.steps, v.picks)
-    const auto = isAutoConfirm(autoConfirm, v.steps.length, step.kind)
-
-    const setPicks = (stepId: string, next_: string[]) =>
-      commit(x => {
-        const reset = resetDependents(x.steps, { ...x.picks, [stepId]: next_ }, x.notes, stepId)
-        return { ...x, picks: reset.picks, notes: reset.notes }
-      })
-
-    const toggle = (id: string) => {
-      if ((v.vetoed[step.id] ?? []).includes(id)) return
-      if (auto) return finish?.({ decisions: buildDecisions(v, { ...v.picks, [step.id]: [id] }) })
-      const cur = v.picks[step.id] ?? []
-      return setPicks(step.id, step.kind === 'many' ? toggled(cur, id) : [id])
-    }
-
-    const move = (id: string, d: number) => setPicks(step.id, moved(v.picks[step.id] ?? [], id, d))
-
-    const bump = (stepId: string, name: string, current: number, d: number) =>
-      commit(x => ({ ...x, weights: { ...x.weights, [weightKey(stepId, name)]: Math.max(0, Math.min(10, current + d)) } }))
-
-    const typeOwn = (text: string) => {
-      const t = text.trim()
-      if (!t) return
-      const others = { ...v.others, [step.id]: t }
-      const cur = v.picks[step.id] ?? []
-      const next_ = step.kind === 'many' ? [...cur.filter(c => c !== OTHER), OTHER] : [OTHER]
-      if (auto) return finish?.({ decisions: buildDecisions({ ...v, others }, { ...v.picks, [step.id]: next_ }) })
-      return commit(x => {
-        const reset = resetDependents(x.steps, { ...x.picks, [step.id]: next_ }, x.notes, step.id)
-        return { ...x, others, picks: reset.picks, notes: reset.notes }
-      })
-    }
-
-    const veto = (id: string) => commit(x => toggleVeto(x, step.id, id))
-    const explain = (o: { id: string; label: string }) => finish?.({ explain: { step: step.id, option: o.id, label: o.label }, state: stateOf(v) })
-    const defer = () => finish?.({ deferred: true, state: stateOf(v) })
-    const vetoedHere = v.vetoed[step.id] ?? []
-    const anyVeto = Object.values(v.vetoed).some(a => a.length > 0)
-    const proposeOthers = () =>
-      finish?.({ regenerate: 'propose different options', vetoed: Object.fromEntries(Object.entries(v.vetoed).filter(([, a]) => a.length)), state: stateOf(v) })
-
-    if (v.phase === 'review') {
-      const open = vis.filter(i => !isComplete(v.steps[i], v.picks))
-      return (
-        <Box flexDirection="column">
-          <Text bold color="claude">◆ {v.title}: review</Text>
-          <Text dimColor>{RULE_LINE}</Text>
-          {vis.map(i => {
-            const s = v.steps[i]
-            const done = isComplete(s, v.picks)
-            const label = labelsFor(s, v.picks[s.id] ?? [], v.others).join(', ')
-            return (
-              <Box key={`rl-${s.id}`}>
-                <Text color={done ? 'success' : 'warning'}>{done ? '✓ ' : '○ '}</Text>
-                <Button
-                  key={`rev-${s.id}`}
-                  label={`${s.question} -> ${label || '(unanswered)'}`}
-                  onPress={() => set(x => ({ ...x, idx: i, phase: 'step', fromReview: true }))}
-                />
-              </Box>
-            )
-          })}
-          <Text dimColor>{open.length > 0 ? `${open.length} unanswered: click one to answer it.` : 'Click a line to change it.'}</Text>
-          <Box>
-            <Button key="back" label="Back" onPress={() => set(x => ({ ...x, phase: 'step', idx: vis.at(-1) ?? x.idx, fromReview: false }))} />
-            <Button key="confirm" label="Confirm" onPress={() => (open.length === 0 ? finish?.({ decisions: buildDecisions(v) }) : undefined)} />
-          </Box>
-          <Text dimColor>Esc skips</Text>
-        </Box>
-      )
-    }
-
-    const ready = isComplete(step, v.picks)
-    const nxt = nextVisible(v.steps, v.picks, v.idx)
-    const prv = prevVisible(v.steps, v.picks, v.idx)
-    const isLast = nxt === undefined
-    const wt = weightedFor(step, v.weights)
-    const many = vis.length > 1
-    const nextLabel = nextLabelOf(isLast, v.fromReview, many)
-    const last = v.last[step.id] ?? []
-    const recommended = step.options.find(o => o.recommended)
-    const shown = shownOptions(step, !!v.showAll[step.id], picks)
-    const hiddenCount = step.options.length - shown.length
-
-    return (
-      <Box flexDirection="column">
-        <Box>
-          <Text bold color="claude">◆ {v.title}{'  '}</Text>
-          {many &&
-            vis.map(i => {
-              const s = v.steps[i]
-              const here = i === v.idx
-              const done = isComplete(s, v.picks)
-              return (
-                <Text key={`pg-${s.id}`} color={progressTone(here, done)} bold={here} dimColor={!here && !done}>
-                  {here || done ? '● ' : '○ '}
-                  {short(s.question)}
-                  {'  '}
-                </Text>
-              )
-            })}
-        </Box>
-        <Text dimColor>{RULE_LINE}</Text>
-
-        <Text bold> {step.question}</Text>
-        <Text> </Text>
-        {step.why && recommended && <Text color="success">★ {step.why}</Text>}
-
-        {step.audience && (
-          <Box flexDirection="column">
-            {keyedLines(textLines({ type: 'bars', title: 'The audience says', values: step.audience.votes }, step.options, picks)).map(({ key, line }) => (
-              <Text key={`au-${key}`} dimColor>{line}</Text>
-            ))}
-          </Box>
-        )}
-
-        {step.viz && (
-          <Box flexDirection="column">
-            {keyedLines(textLines(step.viz, step.options, picks)).map(({ key, line }) => (
-              <Text key={`v-${key}`} dimColor>{line}</Text>
-            ))}
-          </Box>
-        )}
-
-        {step.kind === 'compare' && step.criteria && wt && (
-          <Box flexDirection="column">
-            {step.criteria.map(c => {
-              const w = weightOf(step.id, c, v.weights)
-              return (
-                <Box key={`c-${c.name}`}>
-                  <Text>{c.name} </Text>
-                  <Button key={`wm-${c.name}`} label="-" onPress={() => bump(step.id, c.name, w, -1)} />
-                  <Text> weight {w} </Text>
-                  <Button key={`wp-${c.name}`} label="+" onPress={() => bump(step.id, c.name, w, 1)} />
-                  <Text dimColor> {step.options.map(o => `${o.label} ${c.scores[o.id] ?? '-'}`).join(' | ')}</Text>
-                </Box>
-              )
-            })}
-            <Text color="warning">
-              weighted: {step.options.map(o => `${o.id === wt.leader ? '★ ' : ''}${o.label} ${wt.totals[o.id]}`).join(' | ')}
-            </Text>
-            {!step.measured && <Text dimColor>scores are Claude's estimates, not measurements</Text>}
-          </Box>
-        )}
-
-        {step.kind === 'rank'
-          ? picks.map((id, i) => {
-              const o = step.options.find(x => x.id === id)
-              return (
-                <Box key={`k-${id}`}>
-                  <Text>
-                    {i + 1}. {o?.label ?? id}{' '}
-                  </Text>
-                  <Button key={`u-${id}`} label="Up" onPress={() => move(id, -1)} />
-                  <Button key={`d-${id}`} label="Down" onPress={() => move(id, 1)} />
-                  {o?.recommended && <Text color="success"> ★ recommended</Text>}
-                </Box>
-              )
-            })
-          : shown.map((o, oi) => {
-              const on_ = picks.includes(o.id)
-              const mark = markOf(step.kind === 'many', on_)
-              const isVetoed = vetoedHere.includes(o.id)
-              return (
-                <Box key={`o-${o.id}`} flexDirection="column">
-                  {oi > 0 && <Text> </Text>}
-                  {isVetoed ? (
-                    <Box>
-                      <Text dimColor>✕ {o.label}  (vetoed) </Text>
-                      <Button key={`x-${o.id}`} label="restore" onPress={() => veto(o.id)} />
-                    </Box>
-                  ) : (
-                    <Box>
-                      <Button key={`p-${o.id}`} label={`${mark} ${o.label}${wt?.leader === o.id ? ' ★' : ''}`} onPress={() => toggle(o.id)} />
-                      {o.recommended && <Text color="success"> ★ recommended</Text>}
-                      {last.includes(o.id) && <Text dimColor> last time</Text>}
-                      <Text> </Text>
-                      <Button key={`q-${o.id}`} label="?" onPress={() => explain(o)} />
-                      <Button key={`x-${o.id}`} label="✕" onPress={() => veto(o.id)} />
-                    </Box>
-                  )}
-                  {!isVetoed && o.detail && <Text dimColor>    {o.detail}</Text>}
-                  {!isVetoed && o.pros?.map(p => <Text key={`+${o.id}${p}`} color="success">    + {p}</Text>)}
-                  {!isVetoed && o.cons?.map(c => <Text key={`-${o.id}${c}`} color="error">    - {c}</Text>)}
-                  {on_ && !auto && Input && (
-                    <Input
-                      key={`n-${step.id}-${o.id}`}
-                      label="    tweak:"
-                      placeholder="optional note"
-                      value={v.notes[`${step.id}:${o.id}`] ?? ''}
-                      submitLabel="save"
-                      onInput={t => set(x => ({ ...x, notes: { ...x.notes, [`${step.id}:${o.id}`]: t } }))}
-                      onSubmit={() => undefined}
-                    />
-                  )}
-                </Box>
-              )
-            })}
-        {step.kind !== 'rank' && step.options.length > LIMIT + 1 && (
-          <Button
-            key={`more-${step.id}`}
-            label={v.showAll[step.id] ? 'Show fewer' : `Show ${hiddenCount} more`}
-            onPress={() => set(x => ({ ...x, showAll: { ...x.showAll, [step.id]: !x.showAll[step.id] } }))}
-          />
-        )}
-
-        {(step.kind === 'one' || step.kind === 'many') && Input && (
-          <Input
-            key={`other-${step.id}`}
-            label="or type your own:"
-            placeholder="your answer, then Enter"
-            value={v.others[step.id] ?? ''}
-            submitLabel="use this"
-            onInput={t => set(x => ({ ...x, others: { ...x.others, [step.id]: t } }))}
-            onSubmit={t => typeOwn(t)}
-          />
-        )}
-
-        {askConfidence && !auto && step.kind !== 'rank' && (
-          <Box>
-            <Text dimColor>how sure? </Text>
-            {CONFIDENCE.map(c => (
-              <Button
-                key={`cf-${c}`}
-                label={v.confidence[step.id] === c ? `● ${c}` : c}
-                onPress={() =>
-                  commit(x => {
-                    const { [step.id]: _drop, ...rest } = x.confidence
-                    return { ...x, confidence: x.confidence[step.id] === c ? rest : { ...x.confidence, [step.id]: c } }
-                  })
-                }
-              />
-            ))}
-          </Box>
-        )}
-
-        {Input ? (
-          <Input
-          key="regen"
-          label="none fit? say what you want instead:"
-          placeholder="then Enter to regenerate"
-          value={v.regen}
-          submitLabel="regenerate"
-          onInput={t => set(x => ({ ...x, regen: t }))}
-          onSubmit={t => finish?.({ regenerate: t.trim() || 'propose different options' })}
-        />
-        ) : (
-          <Button key="regen" label="None fit" onPress={() => finish?.({ regenerate: 'propose different options' })} />
-        )}
-
-        {!ready && <Text color="warning">{step.kind === 'many' ? 'Pick at least one to continue.' : 'Pick an option to continue.'}</Text>}
-
-        <Text dimColor>{RULE_LINE}</Text>
-        <Box>
-          {prv !== undefined && <Button key="prev" label="Back" onPress={() => set(x => ({ ...x, idx: prv }))} />}
-          <Button
-            key="next"
-            label={nextLabel}
-            onPress={() => {
-              if (!ready) return
-              if (v.fromReview) return set(x => ({ ...x, phase: 'review', fromReview: false }))
-              if (nxt !== undefined) return set(x => ({ ...x, idx: nxt }))
-              if (many) return set(x => ({ ...x, phase: 'review' }))
-              finish?.({ decisions: buildDecisions(v) })
-            }}
-          />
-          <Button key="skip" label="Skip" onPress={() => finish?.({ cancelled: true })} />
-        </Box>
-        <Box>
-          {v.undo.length > 0 && <Button key="undo" label="Undo" onPress={() => set(undoOf)} />}
-          {v.redo.length > 0 && <Button key="redo" label="Redo" onPress={() => set(redoOf)} />}
-          <Button key="defer" label="Decide later" onPress={defer} />
-          {anyVeto && <Button key="others" label="Propose others" onPress={proposeOthers} />}
-        </Box>
-        <Text dimColor>Esc skips · Enter in a field saves it{auto ? ' · picking an option confirms it' : ''}</Text>
-      </Box>
-    )
-  })
 }

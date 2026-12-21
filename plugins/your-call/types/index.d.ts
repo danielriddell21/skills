@@ -46,6 +46,8 @@ export type View = {
   undo: Snap[]
   redo: Snap[]
   showAll: Record<string, boolean>
+  // The card shows the extras (type your own, how sure, none fit, explain, veto, decide later) only when asked.
+  more?: boolean
 }
 
 export type PlanRow = { id: string; label: string; detail?: string; command?: string; risk: 'low' | 'medium' | 'high'; action: 'read' | 'edit' | 'ship' | 'delete' | 'other'; auto: boolean }

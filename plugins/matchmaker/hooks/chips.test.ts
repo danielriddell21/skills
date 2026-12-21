@@ -55,7 +55,7 @@ test("with another plugin's chip row beneath, the route chip joins that row (one
   on('prompt.submit', (_: unknown, e: { text: string }) => ({ text: e.text }))
   on('ui.status', () => ({ value: undefined }) as never)
   on('ui.render', () => ({ type: 'Box', props: {}, children: [] }) as never)
-  await $.prompt.submit({ text: 'compare three caching designs for the api and pick one for us' } as never)
+  await $.prompt.submit({ text: 'design a caching layer for the api that keeps product pages fast under load' } as never)
   const m = await $.ui.mount({
     plugin: 'matchmaker',
     surface: 'terminal',

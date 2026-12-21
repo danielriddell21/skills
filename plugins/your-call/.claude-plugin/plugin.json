@@ -1,6 +1,6 @@
 {
   "name": "your-call",
-  "version": "0.8.3",
+  "version": "0.8.4",
   "description": "Choice UI tool (select, multi, rank, compare matrix, wizard, regenerate), approve-plan tool, plus skills ask-dont-guess, phone-a-friend, ask-the-audience and fifty-fifty",
   "types": "./types/index.d.ts",
   "author": {
@@ -18,7 +18,7 @@
     "autoConfirm": {
       "type": "boolean",
       "title": "Confirm on pick",
-      "description": "In a single-step pane, picking an option confirms it (no Next press, no tweak note)",
+      "description": "In a single-step question, picking an option confirms it (no Next press, no tweak note)",
       "default": true
     },
     "rememberPicks": {

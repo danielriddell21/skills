@@ -141,4 +141,4 @@ scripts/check-mods.sh                  # claude plugin validate + test for every
 scripts/run-evals.sh                   # skill trigger evals (spends tokens)
 ```
 
-Early: validated, unit-tested, and hook-level tested with the plugin test kit (panes, wizard, context bar), but not yet used in a live interactive session. Skill trigger evals (`scripts/run-evals.sh`, results in `evals/results.md`): 20 of 31 pass with the path rule; skills fire when named but rarely on implicit requests. Static overhead is roughly 1k tokens per turn (cached). MIT, see `LICENSE`.
+Early: validated, unit-tested, and hook-level tested with the plugin test kit (question cards, wizard, context bar), but not yet used in a live interactive session. Skill trigger evals (`scripts/run-evals.sh`, results in `evals/results.md`): 20 of 31 pass with the path rule; skills fire when named but rarely on implicit requests. Static overhead is roughly 1k tokens per turn (cached). MIT, see `LICENSE`.

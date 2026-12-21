@@ -1,0 +1,49 @@
+{
+  "note": "Implicit prompts about this repo, run with EVAL_REPO=. (see scripts/run-evals.sh): each describes the situation a skill is for without naming it.",
+  "skills": {
+    "show-dont-tell": {
+      "should": [
+        "explain how the plugins in this repo depend on each other",
+        "walk me through what happens from a your-call tool call to the answer coming back",
+        "how do the lgtm gate, your-call and are-you-sure-bro share state?"
+      ],
+      "should_not": [
+        "what version is your-call at?"
+      ]
+    },
+    "ask-dont-guess": {
+      "should": [
+        "delete the plugins we don't need any more",
+        "clean up the old tests in your-call",
+        "push this to main"
+      ],
+      "should_not": [
+        "fix the typo in the root README title"
+      ]
+    },
+    "fifty-fifty": {
+      "should": [
+        "which of the 11 plugins here could we drop without losing the two jobs?"
+      ],
+      "should_not": [
+        "list the plugins in this repo"
+      ]
+    },
+    "ask-the-audience": {
+      "should": [
+        "should matchmaker's classifier run on haiku or sonnet? weigh it up properly"
+      ],
+      "should_not": [
+        "run the your-call tests"
+      ]
+    },
+    "phone-a-friend": {
+      "should": [
+        "I'm about to remove the your-call side pane for good, sanity check that before I do"
+      ],
+      "should_not": [
+        "what does flow.ts do?"
+      ]
+    }
+  }
+}

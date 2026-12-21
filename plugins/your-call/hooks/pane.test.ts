@@ -1,4 +1,7 @@
 import { expect, test } from 'claude-code/testing'
+// The question is drawn in the chat under the tool's own row while the call waits.
+const ASK_ROW = { tool: 'mcp__your-call__ask', tool_use_id: 'row', input: {}, isRunning: true, isErrored: false, isInterrupted: false }
+const PLAN_ROW = { tool: 'mcp__your-call__approve', tool_use_id: 'row', input: {}, isRunning: true, isErrored: false, isInterrupted: false }
 
 const TOOL = 'mcp__your-call__ask'
 
@@ -12,8 +15,6 @@ const base = (on: any) => {
     mem.set(e.key, e.value)
     return { value: undefined } as never
   })
-  on('ui.open', () => ({ value: { isPlaced: true } }) as never)
-  on('ui.close', () => ({ value: undefined }) as never)
   on('ui.render', () => ({ type: 'Box', props: {}, children: [] }) as never)
 }
 
@@ -36,7 +37,7 @@ test('pane: single step confirms on pick; model gets picks, labels and question'
   base(on)
   const call = $.tool.call({ tool: TOOL, tool_use_id: 't1', ...spec } as never) as Promise<{ result: string }>
   await new Promise(r => setTimeout(r, 50))
-  const m = await $.ui.mount({ plugin: 'your-call', surface: 'terminal', component: 'Pane', requestId: 'your-call', props: {} as never })
+  const m = await $.ui.mount({ plugin: 'your-call', surface: 'terminal', component: 'ToolUse', requestId: 'row', props: ASK_ROW as never })
   await m.press({ key: 'p-redis' } as never)
   const d = JSON.parse((await call).result).decisions[0]
   expect(d.picks).toEqual(['redis'])
@@ -48,7 +49,7 @@ test('pane: autoConfirm off, pick then Next confirms', { options: { autoConfirm:
   base(on)
   const call = $.tool.call({ tool: TOOL, tool_use_id: 't1b', ...spec } as never) as Promise<{ result: string }>
   await new Promise(r => setTimeout(r, 50))
-  const m = await $.ui.mount({ plugin: 'your-call', surface: 'terminal', component: 'Pane', requestId: 'your-call', props: {} as never })
+  const m = await $.ui.mount({ plugin: 'your-call', surface: 'terminal', component: 'ToolUse', requestId: 'row', props: ASK_ROW as never })
   await m.press({ key: 'p-redis' } as never)
   await m.press({ key: 'next' } as never)
   expect(JSON.parse((await call).result).decisions[0].picks).toEqual(['redis'])
@@ -58,7 +59,7 @@ test('pane: none-fit box returns a regenerate request', async ($, on) => {
   base(on)
   const call = $.tool.call({ tool: TOOL, tool_use_id: 't2', ...spec } as never) as Promise<{ result: string }>
   await new Promise(r => setTimeout(r, 50))
-  const m = await $.ui.mount({ plugin: 'your-call', surface: 'terminal', component: 'Pane', requestId: 'your-call', props: {} as never })
+  const m = await $.ui.mount({ plugin: 'your-call', surface: 'terminal', component: 'ToolUse', requestId: 'row', props: ASK_ROW as never })
   await m.input({ key: 'regen', text: 'something serverless' } as never)
   const out = JSON.parse((await call).result)
   expect(out.regenerate).toBe('something serverless')
@@ -68,7 +69,7 @@ test('pane: skip cancels', async ($, on) => {
   base(on)
   const call = $.tool.call({ tool: TOOL, tool_use_id: 't3', ...spec } as never) as Promise<{ result: string }>
   await new Promise(r => setTimeout(r, 50))
-  const m = await $.ui.mount({ plugin: 'your-call', surface: 'terminal', component: 'Pane', requestId: 'your-call', props: {} as never })
+  const m = await $.ui.mount({ plugin: 'your-call', surface: 'terminal', component: 'ToolUse', requestId: 'row', props: ASK_ROW as never })
   await m.press({ key: 'skip' } as never)
   expect(JSON.parse((await call).result)).toEqual({ cancelled: true })
 })
@@ -85,7 +86,7 @@ test('wizard: two steps, multi-select, review, confirm', async ($, on) => {
   base(on)
   const call = $.tool.call({ tool: TOOL, tool_use_id: 't4', ...wizard } as never) as Promise<{ result: string }>
   await new Promise(r => setTimeout(r, 50))
-  const m = await $.ui.mount({ plugin: 'your-call', surface: 'terminal', component: 'Pane', requestId: 'your-call', props: {} as never })
+  const m = await $.ui.mount({ plugin: 'your-call', surface: 'terminal', component: 'ToolUse', requestId: 'row', props: ASK_ROW as never })
   await m.press({ key: 'p-r' } as never)
   await m.press({ key: 'next' } as never)
   await m.press({ key: 'p-x' } as never)
@@ -100,7 +101,7 @@ test('wizard: Next without a pick does nothing, Back returns', async ($, on) => 
   base(on)
   const call = $.tool.call({ tool: TOOL, tool_use_id: 't5', ...wizard } as never) as Promise<{ result: string }>
   await new Promise(r => setTimeout(r, 50))
-  const m = await $.ui.mount({ plugin: 'your-call', surface: 'terminal', component: 'Pane', requestId: 'your-call', props: {} as never })
+  const m = await $.ui.mount({ plugin: 'your-call', surface: 'terminal', component: 'ToolUse', requestId: 'row', props: ASK_ROW as never })
   await m.press({ key: 'next' } as never)
   expect(await m.find({ key: 'prev' } as never)).toBeUndefined()
   await m.press({ key: 'p-m' } as never)
@@ -132,7 +133,7 @@ test('sloppy spec (string options, no ids) still works and reports a cap warning
   const options = Array.from({ length: 14 }, (_, i) => `Choice ${i + 1}`)
   const call = $.tool.call({ tool: TOOL, tool_use_id: 'b3', steps: [{ question: 'Pick', options, kind: 'many' }] } as never) as Promise<{ result: string }>
   await new Promise(r => setTimeout(r, 50))
-  const m = await $.ui.mount({ plugin: 'your-call', surface: 'terminal', component: 'Pane', requestId: 'your-call', props: {} as never })
+  const m = await $.ui.mount({ plugin: 'your-call', surface: 'terminal', component: 'ToolUse', requestId: 'row', props: ASK_ROW as never })
   await m.press({ key: 'p-choice-1' } as never)
   await m.press({ key: 'next' } as never)
   const out = JSON.parse((await call).result)
@@ -145,13 +146,13 @@ test('two asks at once: the second waits, then gets its own pane', async ($, on)
   const a = $.tool.call({ tool: TOOL, tool_use_id: 'q1', ...spec } as never) as Promise<{ result: string }>
   const b = $.tool.call({ tool: TOOL, tool_use_id: 'q2', ...spec } as never) as Promise<{ result: string }>
   await new Promise(r => setTimeout(r, 50))
-  const m = await $.ui.mount({ plugin: 'your-call', surface: 'terminal', component: 'Pane', requestId: 'your-call', props: {} as never })
+  const m = await $.ui.mount({ plugin: 'your-call', surface: 'terminal', component: 'ToolUse', requestId: 'row', props: ASK_ROW as never })
   await m.press({ key: 'p-redis' } as never)
   await m.press({ key: 'next' } as never)
   expect(JSON.parse((await a).result).decisions[0].picks).toEqual(['redis'])
   await (m as unknown as { unmount: () => Promise<void> }).unmount()
   await new Promise(r => setTimeout(r, 50))
-  const m2 = await $.ui.mount({ plugin: 'your-call', surface: 'terminal', component: 'Pane', requestId: 'your-call', props: {} as never })
+  const m2 = await $.ui.mount({ plugin: 'your-call', surface: 'terminal', component: 'ToolUse', requestId: 'row', props: ASK_ROW as never })
   await m2.press({ key: 'skip' } as never)
   expect(JSON.parse((await b).result)).toEqual({ cancelled: true })
 })
@@ -160,7 +161,7 @@ test('hint shows until something is picked', { options: { autoConfirm: false } }
   base(on)
   const call = $.tool.call({ tool: TOOL, tool_use_id: 'h1', ...spec } as never) as Promise<{ result: string }>
   await new Promise(r => setTimeout(r, 50))
-  const m = await $.ui.mount({ plugin: 'your-call', surface: 'terminal', component: 'Pane', requestId: 'your-call', props: {} as never })
+  const m = await $.ui.mount({ plugin: 'your-call', surface: 'terminal', component: 'ToolUse', requestId: 'row', props: ASK_ROW as never })
   expect(await m.find({ text: /Pick an option to continue/ } as never)).toBeTruthy()
   await m.press({ key: 'p-mem' } as never)
   expect(await m.find({ text: /Pick an option to continue/ } as never)).toBeUndefined()
@@ -181,7 +182,7 @@ const open = async ($: any, on: any, spec: object, id: string) => {
   base(on)
   const call = $.tool.call({ tool: TOOL, tool_use_id: id, ...spec } as never) as Promise<{ result: string }>
   await new Promise(r => setTimeout(r, 50))
-  const m = await $.ui.mount({ plugin: 'your-call', surface: 'terminal', component: 'Pane', requestId: 'your-call', props: {} as never })
+  const m = await $.ui.mount({ plugin: 'your-call', surface: 'terminal', component: 'ToolUse', requestId: 'row', props: ASK_ROW as never })
   return { call, m }
 }
 
@@ -297,7 +298,7 @@ test('last time: the pick is remembered for the same question', { options: { aut
   await first.m.unmount()
   const call2 = $.tool.call({ tool: TOOL, tool_use_id: 'lt2', ...rec } as never) as Promise<{ result: string }>
   await new Promise(r => setTimeout(r, 50))
-  const m2 = await $.ui.mount({ plugin: 'your-call', surface: 'terminal', component: 'Pane', requestId: 'your-call', props: {} as never })
+  const m2 = await $.ui.mount({ plugin: 'your-call', surface: 'terminal', component: 'ToolUse', requestId: 'row', props: ASK_ROW as never })
   expect(await m2.find({ text: /last time/ } as never)).toBeTruthy()
   await m2.press({ key: 'skip' } as never)
   await call2
@@ -389,7 +390,7 @@ test('explain: the model gets the option and state, and a re-ask resumes it', ma
   await first.m.unmount()
   const call2 = $.tool.call({ tool: TOOL, tool_use_id: 'ex2', ...two, resume: out.state } as never) as Promise<{ result: string }>
   await new Promise(r => setTimeout(r, 50))
-  const m2 = await $.ui.mount({ plugin: 'your-call', surface: 'terminal', component: 'Pane', requestId: 'your-call', props: {} as never })
+  const m2 = await $.ui.mount({ plugin: 'your-call', surface: 'terminal', component: 'ToolUse', requestId: 'row', props: ASK_ROW as never })
   expect(await m2.find({ text: /◉ Mem/ } as never)).toBeTruthy()
   await m2.press({ key: 'next' } as never)
   expect(JSON.parse((await call2).result).decisions[0].picks).toEqual(['mem'])

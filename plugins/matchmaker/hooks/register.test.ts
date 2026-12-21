@@ -1,6 +1,6 @@
 import { expect, test } from 'claude-code/testing'
 
-import { HINT, LABELS, shouldClassify } from './register'
+import { HINT, LABELS, ruleLabel, shouldClassify } from './register'
 
 const long = 'find every place where we parse the config file and list them'
 
@@ -16,11 +16,60 @@ test('every label has a hint', () => {
   for (const k of LABELS) expect(HINT[k]).toBeTruthy()
 })
 
-test('skill hints name the skill and the confirm tool', () => {
-  expect(HINT['destructive-or-ambiguous']).toContain('ask-dont-guess')
-  expect(HINT['destructive-or-ambiguous']).toContain('mcp__your-call__ask')
-  expect(HINT['compare-or-explain-flow']).toContain('show-dont-tell')
-  expect(HINT['second-opinion']).toContain('phone-a-friend')
+test('skill hints tell Claude to load the named skill', () => {
+  const want: Record<string, string> = {
+    'destructive-or-ambiguous': 'your-call:ask-dont-guess',
+    'compare-or-explain-flow': 'picture-this:show-dont-tell',
+    'narrow-options': 'your-call:fifty-fifty',
+    'weigh-options': 'your-call:ask-the-audience',
+    'second-opinion': 'your-call:phone-a-friend',
+  }
+  for (const [label, skill] of Object.entries(want)) {
+    expect(HINT[label]).toContain(skill)
+    expect(HINT[label]).toContain('load')
+  }
+})
+
+test('free rules: implicit prompts get their skill, plain ones none', () => {
+  const cases: [string, string | undefined][] = [
+    ['explain how the plugins in this repo depend on each other', 'compare-or-explain-flow'],
+    ['walk me through how the auth system works, step by step', 'compare-or-explain-flow'],
+    ['how do the lgtm gate, your-call and are-you-sure-bro share state?', 'compare-or-explain-flow'],
+    ['compare Redis, Memcached and in-memory caching for us', 'compare-or-explain-flow'],
+    ['push this to main', 'destructive-or-ambiguous'],
+    ['delete the plugins we don\'t need any more', 'destructive-or-ambiguous'],
+    ['clean up the old branches', 'destructive-or-ambiguous'],
+    ['which of the 11 plugins here could we drop without losing the two jobs?', 'narrow-options'],
+    ['narrow these 6 queue options down to the ones that work with our stack', 'narrow-options'],
+    ['should the classifier run on haiku or sonnet? weigh it up properly', 'weigh-options'],
+    ['research these three auth libraries before we pick one', 'weigh-options'],
+    ['get a second opinion on this migration plan', 'second-opinion'],
+    ["I'm about to remove the side pane for good, sanity check that before I do", 'second-opinion'],
+    ['fix this typo', undefined],
+    ['rename the variable foo to bar in utils.go as I said', undefined],
+    ['should I use let or const here', undefined],
+    ['what does flow.ts do?', undefined],
+    ['list the plugins in this repo', undefined],
+    ['run the tests', undefined],
+    ['Redis or Memcached?', undefined],
+  ]
+  for (const [text, label] of cases) expect([text, ruleLabel(text)]).toEqual([text, label])
+})
+
+test('a rule fires on a short prompt without a model call', async ($, on) => {
+  let ctx: readonly string[] | undefined
+  let asked = false
+  on('model.classify', () => {
+    asked = true
+    return { value: 'search' } as never
+  })
+  on('prompt.submit', (_: unknown, e: { text: string; context?: readonly string[] }) => {
+    ctx = e.context
+    return { text: e.text }
+  })
+  await $.prompt.submit({ text: 'push this to main' } as never)
+  expect((ctx ?? []).join('\n')).toContain('your-call:ask-dont-guess')
+  expect(asked).toBe(false)
 })
 
 test('minChars option', () => {

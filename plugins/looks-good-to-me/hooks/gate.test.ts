@@ -141,3 +141,12 @@ test('decide and yolo warn first and arm only when repeated; anything else cance
   expect(await gate($)).toMatchObject({ mode: 'yolo', phase: 'armed' })
   expect(await run($, 'safe')).toContain('lgtm safe for the next turn')
 })
+
+test('a typed prompt (origin composer) opens the gate; a notification does not', { plugins: [reader as never] }, async ($, on) => {
+  base(on)
+  await run($, 'plan')
+  await $.prompt.submit({ text: 'go', origin: { kind: 'task-notification' } } as never)
+  expect(await gate($)).toMatchObject({ phase: 'armed' })
+  await $.prompt.submit({ text: 'go', origin: { kind: 'composer' } } as never)
+  expect(await gate($)).toMatchObject({ mode: 'plan', phase: 'active' })
+})

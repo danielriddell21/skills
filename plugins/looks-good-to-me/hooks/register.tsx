@@ -13,6 +13,9 @@ const gate = atom({ plugin: 'looks-good-to-me', key: 'gate' } as const, { mode: 
 const askApprovals = { plugin: 'are-you-sure-bro', key: 'approvals' } as const
 const callApprovals = { plugin: 'your-call', key: 'approvals' } as const
 
+/** The person's own prompt (typed, from the phone, or headless), not a notification or another plugin's. */
+export const isPersonTurn = (origin: { kind: string } | undefined): boolean => origin === undefined || ['composer', 'bridge', 'sdk'].includes(origin.kind)
+
 export const countSince = (lists: Approval[][], since: number): number => lists.reduce((n, l) => n + l.filter(a => a.at >= since).length, 0)
 
 export const logText = (items: Approval[]): string =>
@@ -78,7 +81,7 @@ export const register: Register = (on, options) => {
   on('prompt.submit', async ($, e, next) => {
     warned = null
     const g = await read($, gate)
-    if (g.phase === 'armed' && g.mode && e.origin === undefined) {
+    if (g.phase === 'armed' && g.mode && isPersonTurn(e.origin)) {
       const now = await $.clock.now()
       await update($, gate, () => ({ mode: g.mode, phase: 'active', since: now, allow: matrixFor(g.mode) }))
     }

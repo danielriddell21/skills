@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.5
+
+- `matchmaker` skill hints name the skill to load ("Before you answer, load the `your-call:fifty-fifty` skill with the Skill tool and follow it"): Claude loads a skill reliably once it is named, and only rarely when it isn't. Free keyword rules run before the classifier, so short prompts like "push this to main" are covered with no model call; the classifier handles the rest, with a label for each lifeline (`narrow-options`, `weigh-options`, `second-opinion`).
+- Fix: `matchmaker` and `looks-good-to-me` ignored every prompt current Claude Code tags with its origin, so matchmaker sent no hints and `/lgtm` never switched on. Both now act on prompts typed (`composer`), from the phone (`bridge`) or headless (`sdk`), plus untagged ones from older versions; notifications, schedules, other sessions and plugins are still ignored.
+- Checked headless with the fixed matchmaker: "explain how the plugins in this repo depend on each other" loads `show-dont-tell` and "push this to main" loads `ask-dont-guess` as Claude's first action; before, neither loaded anything. The full trigger evals have not been re-run on this version.
+- `matchmaker` and `looks-good-to-me` are now 0.8.5; the other plugins are unchanged.
+
 ## 0.8.4
 
 - `your-call` asks in the chat, not a side pane: a question or plan approval is a card under the tool's own row while it waits, then a one-line row once answered. The pane is gone, and with it the "widen the terminal" failure that fell back to a plain question. Simple questions (one step, 2-4 options) still use Claude Code's built-in question dialog.

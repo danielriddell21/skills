@@ -1,6 +1,6 @@
 {
   "name": "looks-good-to-me",
-  "version": "0.8.1",
+  "version": "0.8.5",
   "description": "Mod + skill: /lgtm is the opt-in gate for handing decisions to Claude for one turn (variants: safe, decide, plan, push, yolo; decide and yolo warn first). Hooks into your-call and are-you-sure-bro; a chip shows it is on and every auto-approval is logged",
   "types": "./types/index.d.ts",
   "author": {
